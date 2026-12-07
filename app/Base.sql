@@ -5,6 +5,7 @@
 
 PRAGMA foreign_keys = ON;
 
+DROP TABLE IF EXISTS tentative_connexion;
 DROP TABLE IF EXISTS jeton;
 DROP TABLE IF EXISTS historique_kilometrage;
 DROP TABLE IF EXISTS historique_statut;

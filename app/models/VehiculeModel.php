@@ -102,6 +102,33 @@ class VehiculeModel {
         return $st->fetch()['total'] > 0;
     }
 
+    // ---- Suppression ----
+
+    public function desactiver($id) {
+        $st = $this->db->prepare("UPDATE vehicule SET est_actif = FALSE WHERE id_vehicule = ?");
+        $st->execute([$id]);
+    }
+
+    public function compterReservations($id) {
+        $st = $this->db->prepare("SELECT COUNT(*) AS total FROM reservation_voiture WHERE id_vehicule = ?");
+        $st->execute([$id]);
+        return (int) $st->fetch()['total'];
+    }
+
+    public function aReservationsAVenir($id) {
+        $st = $this->db->prepare("SELECT COUNT(*) AS total FROM reservation_voiture r
+                                  JOIN statut_reservation s ON s.id_statut = r.id_statut
+                                  WHERE r.id_vehicule = ? AND s.code = 'confirmee'
+                                  AND r.date_fin > datetime('now', 'localtime')");
+        $st->execute([$id]);
+        return (int) $st->fetch()['total'];
+    }
+
+    public function supprimerDefinitivement($id) {
+        $st = $this->db->prepare("DELETE FROM vehicule WHERE id_vehicule = ?");
+        $st->execute([$id]);
+    }
+
     // ---- Kilométrage ----
 
     public function updateKilometrage($id, $km) {

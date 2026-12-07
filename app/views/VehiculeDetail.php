@@ -10,6 +10,10 @@
         <?php endif; ?>
         <?php if ($estGestionnaire): ?>
             <a class="btn btn-warning" href="/vehicules/<?= $vehicule['id_vehicule'] ?>/modifier">Modifier</a>
+            <a class="btn btn-danger" href="/vehicules/<?= $vehicule['id_vehicule'] ?>/supprimer">Supprimer</a>
+            <?php if ($utilisateur['role'] === 'admin'): ?>
+                <a class="btn btn-outline-danger" href="/vehicules/<?= $vehicule['id_vehicule'] ?>/supprimer-definitif">Supprimer définitivement</a>
+            <?php endif; ?>
         <?php endif; ?>
     </div>
 </div>
