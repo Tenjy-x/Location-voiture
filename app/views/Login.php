@@ -25,6 +25,9 @@
                     <input type="password" class="form-control" id="password" name="password" required>
                 </div>
                 <button type="submit" class="btn btn-primary btn-block">Se connecter</button>
+                <div>
+                    <center><a href="/inscription-page">Pas de compte? S'inscrire</a></center>
+                </div>
             </form>
 
             <p class="text-muted small mt-4 mb-0">

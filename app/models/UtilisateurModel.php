@@ -30,4 +30,10 @@ class UtilisateurModel {
         $st = $this->db->prepare("UPDATE utilisateur SET role = ? WHERE id_utilisateur = ?");
         $st->execute($data);
     }
+
+    public function createUser($data) {
+        $st = $this->db->prepare("INSERT INTO utilisateur(nom, prenom, email, mot_de_passe) VALUES (?,?,?,?)");
+        $st->execute($data);
+        return $this->findById($this->db->lastInsertId());
+    }
 }

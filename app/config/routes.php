@@ -23,6 +23,8 @@ $router->group('', function (Router $router) use ($app) {
 	// Connexion / déconnexion
 	$router->get('/login', [LoginController::class, 'afficher']);
 	$router->post('/login', [LoginController::class, 'connexion']);
+	$router->post('/inscription', [LoginController::class, 'inscription']);
+	$router->get('/inscription-page', [LoginController::class, 'inscriptionPage']);
 	$router->get('/logout', [LoginController::class, 'deconnexion']);
 
 	// Véhicules
