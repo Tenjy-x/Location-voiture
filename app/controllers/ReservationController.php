@@ -93,11 +93,30 @@ class ReservationController {
         Flight::render('Modal', [
             'page'         => 'MesReservations',
             'reservations' => $reservationModel->getReservationsByUser($user['id_utilisateur']),
+            'filAriane'    => [['label' => 'Mes réservations']],
         ]);
+    }
+
+    // Toutes les réservations (gestionnaire / admin)
+    public function toutesReservations() {
+        Auth::exiger(['gestionnaire', 'admin']);
+        $reservationModel = new ReservationModel(Flight::db());
+        Flight::render('Modal', [
+            'page'         => 'ToutesReservations',
+            'reservations' => $reservationModel->getAllReservations(),
+            'filAriane'    => [['label' => 'Toutes les réservations']],
+        ]);
+    }
+
+    // Après une action, on revient sur la liste d'origine (adresse autorisée)
+    private function urlRetour() {
+        $retour = Flight::request()->data->retour ?? '';
+        return $retour === '/reservations' ? '/reservations' : '/mes-reservations';
     }
 
     public function annuler($id) {
         $user = Auth::exiger();
+        $retour = $this->urlRetour();
         $reservationModel = new ReservationModel(Flight::db());
         $reservation = $reservationModel->getReservationById($id);
 
@@ -112,16 +131,17 @@ class ReservationController {
             return;
         }
         if ($reservation['statut'] !== 'confirmee') {
-            Flight::redirect('/mes-reservations?erreur=Cette réservation ne peut plus être annulée');
+            Flight::redirect($retour . '?erreur=Cette réservation ne peut plus être annulée');
             return;
         }
         $reservationModel->annuler($id);
-        Flight::redirect('/mes-reservations?msg=Réservation annulée');
+        Flight::redirect($retour . '?msg=Réservation annulée');
     }
 
     // Retour du véhicule : on saisit le kilométrage
     public function terminer($id) {
         $user = Auth::exiger();
+        $retour = $this->urlRetour();
         $reservationModel = new ReservationModel(Flight::db());
         $vehiculeModel = new VehiculeModel(Flight::db());
         $reservation = $reservationModel->getReservationById($id);
@@ -138,18 +158,18 @@ class ReservationController {
         $kmRetour = Flight::request()->data->km_retour ?? '';
 
         if ($reservation['statut'] !== 'confirmee') {
-            Flight::redirect('/mes-reservations?erreur=Cette réservation est déjà clôturée');
+            Flight::redirect($retour . '?erreur=Cette réservation est déjà clôturée');
             return;
         }
         if (!ctype_digit((string) $kmRetour) || $kmRetour < $vehicule['kilometrage']) {
-            Flight::redirect('/mes-reservations?erreur=Le kilométrage doit être supérieur ou égal à ' . $vehicule['kilometrage'] . ' km');
+            Flight::redirect($retour . '?erreur=Le kilométrage doit être supérieur ou égal à ' . $vehicule['kilometrage'] . ' km');
             return;
         }
 
         $reservationModel->terminer([$vehicule['kilometrage'], $kmRetour, $id]);
         $vehiculeModel->updateKilometrage($vehicule['id_vehicule'], $kmRetour);
         $vehiculeModel->addHistoriqueKm([$vehicule['id_vehicule'], $kmRetour, $id]);
-        Flight::redirect('/mes-reservations?msg=Véhicule rendu, merci');
+        Flight::redirect($retour . '?msg=Véhicule rendu, merci');
     }
 
     private function afficherFormulaire($saisie, $erreurs, $conflits) {
@@ -159,6 +179,10 @@ class ReservationController {
             'vehicules' => $vehiculeModel->getVehiculesDisponibles(),
             'saisie'    => $saisie,
             'erreurs'   => $erreurs,
+            'filAriane' => [
+                ['label' => 'Mes réservations', 'url' => '/mes-reservations'],
+                ['label' => 'Nouvelle réservation'],
+            ],
             'conflits'  => $conflits,
         ]);
     }

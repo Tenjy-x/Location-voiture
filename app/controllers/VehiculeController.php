@@ -39,6 +39,7 @@ class VehiculeController {
             'pageActu'  => $page,
             'nbPages'   => $nbPages,
             'total'     => $total,
+            'filAriane' => [['label' => 'Véhicules']],
         ]);
     }
 
@@ -59,6 +60,10 @@ class VehiculeController {
             'aVenir'      => $reservationModel->getReservationsAVenir($id),
             'historique'  => $reservationModel->getHistorique($id),
             'kilometrage' => $vehiculeModel->getHistoriqueKm($id),
+            'filAriane'   => [
+                ['label' => 'Véhicules', 'url' => '/vehicules'],
+                ['label' => $vehicule['immatriculation']],
+            ],
         ]);
     }
 
@@ -156,6 +161,16 @@ class VehiculeController {
             'saisie'   => $saisie,
             'erreurs'  => $erreurs,
             'types'    => $typeModel->getAllTypes(),
+            'filAriane' => $vehicule
+                ? [
+                    ['label' => 'Véhicules', 'url' => '/vehicules'],
+                    ['label' => $vehicule['immatriculation'], 'url' => '/vehicules/' . $vehicule['id_vehicule']],
+                    ['label' => 'Modifier'],
+                ]
+                : [
+                    ['label' => 'Véhicules', 'url' => '/vehicules'],
+                    ['label' => 'Ajouter'],
+                ],
         ]);
     }
 }

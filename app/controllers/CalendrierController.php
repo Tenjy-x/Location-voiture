@@ -42,6 +42,7 @@ class CalendrierController {
             'decalage'   => (int) date('N', $premierJour) - 1, // cases vides avant le 1er (lundi = 0)
             'moisPrec'   => date('Y-m', strtotime('-1 month', $premierJour)),
             'moisSuiv'   => date('Y-m', strtotime('+1 month', $premierJour)),
+            'filAriane'  => [['label' => 'Calendrier']],
         ]);
     }
 }
