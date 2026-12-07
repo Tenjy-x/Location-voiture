@@ -1,0 +1,122 @@
+<?php
+namespace app\models;
+
+class VehiculeModel {
+    private $db;
+
+    // Colonnes autorisées pour le tri (on ne met jamais directement ce que l'utilisateur envoie dans le SQL)
+    private $colonnesTri = ['immatriculation', 'marque', 'modele', 'nom_type', 'nb_places', 'kilometrage'];
+
+    public function __construct($db) {
+        $this->db = $db;
+    }
+
+    // Construit le WHERE selon les filtres (type, disponibilité, recherche)
+    private function construireFiltre($filtres, &$params) {
+        $where = "WHERE v.est_actif = TRUE";
+
+        if (!empty($filtres['recherche'])) {
+            $where .= " AND (v.immatriculation LIKE ? OR v.marque LIKE ? OR v.modele LIKE ?)";
+            $mot = '%' . $filtres['recherche'] . '%';
+            $params[] = $mot;
+            $params[] = $mot;
+            $params[] = $mot;
+        }
+        if (!empty($filtres['type'])) {
+            $where .= " AND v.id_type = ?";
+            $params[] = $filtres['type'];
+        }
+
+        // Un véhicule est "occupé" s'il a une réservation confirmée en ce moment
+        $occupe = "EXISTS (SELECT 1 FROM reservation_voiture r JOIN statut_reservation s ON s.id_statut = r.id_statut WHERE r.id_vehicule = v.id_vehicule
+                   AND s.code = 'confirmee' AND r.date_debut <= datetime('now', 'localtime') AND r.date_fin > datetime('now', 'localtime'))";
+
+        if ($filtres['dispo'] === 'disponible') {
+            $where .= " AND v.statut = 'disponible' AND NOT $occupe";
+        } elseif ($filtres['dispo'] === 'indisponible') {
+            $where .= " AND (v.statut <> 'disponible' OR $occupe)";
+        }
+        return $where;
+    }
+
+    public function countVehicules($filtres) {
+        $params = [];
+        $where = $this->construireFiltre($filtres, $params);
+        $st = $this->db->prepare("SELECT COUNT(*) AS total FROM vehicule v $where");
+        $st->execute($params);
+        return $st->fetch()['total'];
+    }
+
+    // Liste filtrée, triée et paginée (tout est fait en SQL)
+    public function getVehicules($filtres, $page, $parPage) {
+        $params = [];
+        $where = $this->construireFiltre($filtres, $params);
+
+        $tri = in_array($filtres['tri'], $this->colonnesTri) ? $filtres['tri'] : 'immatriculation';
+        $ordre = $filtres['ordre'] === 'desc' ? 'DESC' : 'ASC';
+        $decalage = ($page - 1) * $parPage;
+
+        $sql = "SELECT v.*, t.nom_type,
+                    EXISTS (SELECT 1 FROM reservation_voiture r JOIN statut_reservation s ON s.id_statut = r.id_statut WHERE r.id_vehicule = v.id_vehicule
+                            AND s.code = 'confirmee' AND r.date_debut <= datetime('now', 'localtime') AND r.date_fin > datetime('now', 'localtime')) AS occupe
+                FROM vehicule v
+                JOIN type_vehicule t ON t.id_type = v.id_type
+                $where
+                ORDER BY $tri $ordre
+                LIMIT $parPage OFFSET $decalage";
+        $st = $this->db->prepare($sql);
+        $st->execute($params);
+        return $st->fetchAll();
+    }
+
+    public function getVehiculeById($id) {
+        $st = $this->db->prepare("SELECT v.*, t.nom_type FROM vehicule v JOIN type_vehicule t ON t.id_type = v.id_type
+                                  WHERE v.id_vehicule = ? AND v.est_actif = TRUE");
+        $st->execute([$id]);
+        return $st->fetch();
+    }
+
+    // Véhicules qu'on peut réserver (pour la liste déroulante)
+    public function getVehiculesDisponibles() {
+        $st = $this->db->prepare("SELECT * FROM vehicule WHERE est_actif = TRUE AND statut = 'disponible' ORDER BY marque, modele");
+        $st->execute();
+        return $st->fetchAll();
+    }
+
+    public function createVehicule($data) {
+        $st = $this->db->prepare("INSERT INTO vehicule (immatriculation, marque, modele, id_type, nb_places, kilometrage, statut)
+                                  VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id_vehicule");
+        $st->execute($data);
+        return $st->fetch()['id_vehicule'];
+    }
+
+    public function updateVehicule($data) {
+        $st = $this->db->prepare("UPDATE vehicule SET immatriculation = ?, marque = ?, modele = ?, id_type = ?, nb_places = ?, statut = ?
+                                  WHERE id_vehicule = ?");
+        $st->execute($data);
+    }
+
+    public function immatriculationExiste($immatriculation, $idIgnore = 0) {
+        $st = $this->db->prepare("SELECT COUNT(*) AS total FROM vehicule WHERE immatriculation = ? AND id_vehicule <> ?");
+        $st->execute([$immatriculation, $idIgnore]);
+        return $st->fetch()['total'] > 0;
+    }
+
+    // ---- Kilométrage ----
+
+    public function updateKilometrage($id, $km) {
+        $st = $this->db->prepare("UPDATE vehicule SET kilometrage = ? WHERE id_vehicule = ?");
+        $st->execute([$km, $id]);
+    }
+
+    public function addHistoriqueKm($data) {
+        $st = $this->db->prepare("INSERT INTO historique_kilometrage (id_vehicule, kilometrage, id_reservation) VALUES (?, ?, ?)");
+        $st->execute($data);
+    }
+
+    public function getHistoriqueKm($id) {
+        $st = $this->db->prepare("SELECT * FROM historique_kilometrage WHERE id_vehicule = ? ORDER BY date_releve DESC");
+        $st->execute([$id]);
+        return $st->fetchAll();
+    }
+}
