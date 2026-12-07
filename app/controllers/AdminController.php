@@ -10,7 +10,11 @@ class AdminController {
     public function utilisateurs() {
         Auth::exiger(['admin']);
         $userModel = new UtilisateurModel(Flight::db());
-        Flight::render('Modal', ['page' => 'Utilisateurs', 'utilisateurs' => $userModel->getAllUsers()]);
+        Flight::render('Modal', [
+            'page'         => 'Utilisateurs',
+            'utilisateurs' => $userModel->getAllUsers(),
+            'filAriane'    => [['label' => 'Administration'], ['label' => 'Utilisateurs']],
+        ]);
     }
 
     public function changerRole($id) {

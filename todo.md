@@ -1,7 +1,7 @@
 # Besoins fondamentaux
 
 ## Authentification
-- inscription
+- inscription 
 - Mot de passe Oublie
 - Limite de tentatives
 - Verification de l'adresse e-mail 

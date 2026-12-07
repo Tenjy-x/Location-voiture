@@ -39,6 +39,7 @@ $router->group('', function (Router $router) use ($app) {
 	$router->get('/reservations/nouvelle', [ReservationController::class, 'formulaire']);
 	$router->post('/reservations/nouvelle', [ReservationController::class, 'creer']);
 	$router->get('/mes-reservations', [ReservationController::class, 'mesReservations']);
+	$router->get('/reservations', [ReservationController::class, 'toutesReservations']);
 	$router->post('/reservations/@id:[0-9]+/annuler', [ReservationController::class, 'annuler']);
 	$router->post('/reservations/@id:[0-9]+/terminer', [ReservationController::class, 'terminer']);
 

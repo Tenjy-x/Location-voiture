@@ -90,6 +90,18 @@ class ReservationModel {
         return $st->fetchAll();
     }
 
+    // Toutes les réservations (gestionnaire / admin)
+    public function getAllReservations() {
+        $st = $this->db->prepare("SELECT $this->colonnes, v.immatriculation, v.marque, v.modele, u.nom, u.prenom
+                                  FROM reservation_voiture r
+                                  JOIN statut_reservation s ON s.id_statut = r.id_statut
+                                  JOIN vehicule v ON v.id_vehicule = r.id_vehicule
+                                  JOIN utilisateur u ON u.id_utilisateur = r.id_utilisateur
+                                  ORDER BY r.date_debut DESC");
+        $st->execute();
+        return $st->fetchAll();
+    }
+
     // Réservations à venir ou en cours d'un véhicule
     public function getReservationsAVenir($idVehicule) {
         $st = $this->db->prepare("SELECT $this->colonnes, u.nom, u.prenom
