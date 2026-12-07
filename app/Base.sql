@@ -115,6 +115,15 @@ CREATE TABLE historique_kilometrage (
     FOREIGN KEY (id_reservation) REFERENCES reservation_voiture(id_reservation) ON DELETE SET NULL
 );
 
+CREATE TABLE tentative_connexion(
+    id_tentative INTEGER PRIMARY KEY AUTOINCREMENT,
+    email VARCHAR(255) NOT NULL,
+    adresse_ip VARCHAR(255) NOT NULL,
+    date_tentative TIMESTAMP DEFAULT (datetime('now', 'localtime')),
+    succes BOOLEAN NOT NULL
+);
+
+CREATE INDEX idx_tentative_email_ip ON tentative_connexion(email, adresse_ip);
 -- Insertion des données de test
 
 -- 1. Utilisateurs (mot de passe pour tous : 1234)
