@@ -153,6 +153,82 @@ class VehiculeController {
         }
     }
 
+    // Confirmation de la suppression logique
+    public function confirmerSuppression($id) {
+        Auth::exiger(['gestionnaire', 'admin']);
+        $vehiculeModel = new VehiculeModel(Flight::db());
+        $vehicule = $vehiculeModel->getVehiculeById($id);
+        if (!$vehicule) {
+            Flight::notFound();
+            return;
+        }
+        $this->afficherConfirmation($vehicule, false);
+    }
+
+    // Suppression logique : le véhicule est désactivé, l'historique est conservé
+    public function supprimer($id) {
+        Auth::exiger(['gestionnaire', 'admin']);
+        $vehiculeModel = new VehiculeModel(Flight::db());
+        $vehicule = $vehiculeModel->getVehiculeById($id);
+        if (!$vehicule) {
+            Flight::notFound();
+            return;
+        }
+        if ($vehiculeModel->aReservationsAVenir($id) > 0) {
+            Flight::redirect('/vehicules/' . $id . '?erreur=Annulez d\'abord les réservations à venir');
+            return;
+        }
+        $vehiculeModel->desactiver($id);
+        Flight::redirect('/vehicules?msg=Véhicule supprimé');
+    }
+
+    // Confirmation de la suppression définitive (admin)
+    public function confirmerSuppressionDefinitive($id) {
+        Auth::exiger(['admin']);
+        $vehiculeModel = new VehiculeModel(Flight::db());
+        $vehicule = $vehiculeModel->getVehiculeById($id);
+        if (!$vehicule) {
+            Flight::notFound();
+            return;
+        }
+        $this->afficherConfirmation($vehicule, true);
+    }
+
+    // Suppression définitive : refusée s'il reste des réservations (historique)
+    public function supprimerDefinitivement($id) {
+        Auth::exiger(['admin']);
+        $vehiculeModel = new VehiculeModel(Flight::db());
+        $vehicule = $vehiculeModel->getVehiculeById($id);
+        if (!$vehicule) {
+            Flight::notFound();
+            return;
+        }
+        if ($vehiculeModel->compterReservations($id) > 0) {
+            Flight::redirect('/vehicules/' . $id . '?erreur=Suppression impossible : des réservations existent');
+            return;
+        }
+        $vehiculeModel->supprimerDefinitivement($id);
+        Flight::redirect('/vehicules?msg=Véhicule supprimé définitivement');
+    }
+
+    private function afficherConfirmation($vehicule, $definitive) {
+        $vehiculeModel = new VehiculeModel(Flight::db());
+        $id = $vehicule['id_vehicule'];
+        Flight::render('Modal', [
+            'page'           => 'ConfirmerSuppression',
+            'definitive'     => $definitive,
+            'action'         => '/vehicules/' . $id . ($definitive ? '/supprimer-definitif' : '/supprimer'),
+            'vehicule'       => $vehicule,
+            'nbReservations' => $vehiculeModel->compterReservations($id),
+            'nbAVenir'       => $vehiculeModel->aReservationsAVenir($id),
+            'filAriane'      => [
+                ['label' => 'Véhicules', 'url' => '/vehicules'],
+                ['label' => $vehicule['immatriculation'], 'url' => '/vehicules/' . $id],
+                ['label' => $definitive ? 'Supprimer définitivement' : 'Supprimer'],
+            ],
+        ]);
+    }
+
     private function afficherFormulaire($vehicule, $saisie, $erreurs) {
         $typeModel = new TypeVehiculeModel(Flight::db());
         Flight::render('Modal', [

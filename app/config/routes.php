@@ -34,6 +34,10 @@ $router->group('', function (Router $router) use ($app) {
 	$router->get('/vehicules/@id:[0-9]+', [VehiculeController::class, 'detail']);
 	$router->get('/vehicules/@id:[0-9]+/modifier', [VehiculeController::class, 'formulaire']);
 	$router->post('/vehicules/@id:[0-9]+/modifier', [VehiculeController::class, 'enregistrer']);
+	$router->get('/vehicules/@id:[0-9]+/supprimer', [VehiculeController::class, 'confirmerSuppression']);
+	$router->post('/vehicules/@id:[0-9]+/supprimer', [VehiculeController::class, 'supprimer']);
+	$router->get('/vehicules/@id:[0-9]+/supprimer-definitif', [VehiculeController::class, 'confirmerSuppressionDefinitive']);
+	$router->post('/vehicules/@id:[0-9]+/supprimer-definitif', [VehiculeController::class, 'supprimerDefinitivement']);
 
 	// Réservations
 	$router->get('/reservations/nouvelle', [ReservationController::class, 'formulaire']);
@@ -49,6 +53,8 @@ $router->group('', function (Router $router) use ($app) {
 	// Administration
 	$router->get('/admin/utilisateurs', [AdminController::class, 'utilisateurs']);
 	$router->post('/admin/utilisateurs/@id:[0-9]+/role', [AdminController::class, 'changerRole']);
+	$router->post('/admin/utilisateurs/@id:[0-9]+/desactiver', [AdminController::class, 'desactiver']);
+	$router->post('/admin/utilisateurs/@id:[0-9]+/reactiver', [AdminController::class, 'reactiver']);
 
 }, [SecurityHeadersMiddleware::class]);
 

@@ -1,7 +1,7 @@
 <h2>Utilisateurs</h2>
 <table class="table bg-white shadow-sm">
     <thead class="thead-dark">
-    <tr><th>Nom</th><th>Email</th><th>Rôle</th><th>Inscrit le</th></tr>
+    <tr><th>Nom</th><th>Email</th><th>Rôle</th><th>Statut</th><th>Inscrit le</th><th>Actions</th></tr>
     </thead>
     <tbody>
     <?php foreach ($utilisateurs as $u): ?>
@@ -22,7 +22,28 @@
                     </form>
                 <?php endif; ?>
             </td>
+            <td>
+                <?php if ($u['est_actif']): ?>
+                    <span class="badge badge-success">Actif</span>
+                <?php else: ?>
+                    <span class="badge badge-secondary">Inactif</span>
+                <?php endif; ?>
+            </td>
             <td><?= date('d/m/Y', strtotime($u['date_inscription'])) ?></td>
+            <td>
+                <?php if ($u['id_utilisateur'] != $utilisateur['id_utilisateur']): ?>
+                    <?php if ($u['est_actif']): ?>
+                        <form method="POST" action="/admin/utilisateurs/<?= $u['id_utilisateur'] ?>/desactiver"
+                              onsubmit="return confirm('Désactiver cet utilisateur ?')">
+                            <button class="btn btn-sm btn-danger">Désactiver</button>
+                        </form>
+                    <?php else: ?>
+                        <form method="POST" action="/admin/utilisateurs/<?= $u['id_utilisateur'] ?>/reactiver">
+                            <button class="btn btn-sm btn-success">Réactiver</button>
+                        </form>
+                    <?php endif; ?>
+                <?php endif; ?>
+            </td>
         </tr>
     <?php endforeach; ?>
     </tbody>
