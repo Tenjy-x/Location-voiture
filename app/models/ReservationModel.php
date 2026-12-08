@@ -149,4 +149,43 @@ class ReservationModel {
         $st->execute([$idReservation]);
         return $st->fetchAll();
     }
+
+    public function getEnRetard(){
+        $st = $this->db->prepare("SELECT $this->colonnes, c.immatriculation, v.marque, v.modele, u.nom, u.prenom
+        FROM reservation_voiture r
+        JOIN statut_reservation s ON s.id_statut = r.id_statut
+        JOIN vehicule v ON v.id_vehicule = r.id_vehicule
+        JOIN utilisateur u ON u.id_utilisateur = r.id_utilisateur
+        WHERE s.code = 'confirmee' AND r.date_fin < datetime('now', 'localtime')
+        ORDER BY r.date_fin");
+
+        $st->execute();
+        return $st->fetchAll();
+    }
+
+    public function compterPeriodes($debut, $fin){
+        $st = $this->db->prepare("SELECT COUNT(*) AS total
+        FROM reservation_voiture r
+        JOIN statut_reservation s ON s.id_statut = r.id_statut
+        WHERE s.code <> 'annulee' AND r.date_debut < ? AND r.date_fin > ?");
+
+        $st->execute([$fin, $debut]);
+        return (int) $st->fetch()['total'];
+    }
+
+    public function getReservationsParJour($debut, $fin){
+        $st = $this->db->prepare("SELECT date(r.date_debut) AS jour, COUNT(*) AS total
+        FROM reservation_voiture r
+        JOIN statut_reservation s ON s.id_statut = r.id_statut
+        WHERE s.code <> 'annulee' AND r.date_debut < ? AND r.date_fin > ?
+        GROUP BY date(r.date_debut)
+        ORDER BY jour");
+
+        $st->execute([$fin, $debut]);
+        $resultat = [];
+        while ($row = $st->fetch()) {
+            $resultat[$row['jour']] = (int) $row['total'];
+        }
+        return $resultat;
+    }
 }
