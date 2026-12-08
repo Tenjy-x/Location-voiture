@@ -99,8 +99,8 @@
 
 - [x] Attributs, types, clés et contraintes définis pour chaque entité
 - [ ] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
-- [ ] Fichier `schema.sql` écrit
-- [ ] Fichier `seed.sql` avec des données de démonstration
+- [x] Fichier `schema.sql` écrit
+- [x] Fichier `seed.sql` avec des données de démonstration
 - [x] Base SQLite créée à partir des scripts
 - [x] Connexion PDO fonctionnelle
 
@@ -180,10 +180,10 @@ Une ligne par séance de travail.
 
 ## Répartition globale du travail
 
-| Membre | Principales contributions |
-|---|---|
-| Membre 1 | … |
-| Membre 2 | … |
+| Membre   | Principales contributions |
+| -------- | ------------------------- |
+| Membre 1 | …                         |
+| Membre 2 | …                         |
 
 ---
 
