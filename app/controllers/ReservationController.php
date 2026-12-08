@@ -84,7 +84,7 @@ class ReservationController {
 
         // L'utilisateur vient du jeton, jamais du formulaire
         $reservationModel->createReservation([$vehicule['id_vehicule'], $user['id_utilisateur'], $debutSql, $finSql, $saisie['motif']]);
-        Flight::redirect('/mes-reservations?msg=Réservation confirmée');
+        Flight::redirect('/mes-reservations?msg=Demande envoyée, en attente de validation du gestionnaire');
     }
 
     public function mesReservations() {
@@ -106,6 +106,50 @@ class ReservationController {
             'reservations' => $reservationModel->getAllReservations(),
             'filAriane'    => [['label' => 'Toutes les réservations']],
         ]);
+    }
+
+    //gestionnaire accepte la demande
+
+    public function valider($id) {
+        Auth::exiger(['gestionnaire']);
+        $reservationModel = new ReservationModel(Flight::db());
+        $reservation = $reservationModel->getReservationById($id);
+
+        if(!$reservation) {
+            Flight::notFound();
+            return;
+        }
+        if($reservation['statut'] !== 'en_attente') {
+            Flight::redirect('/reservations?erreur=Cette demande a déja été traité');
+            return;
+        }
+
+        if(strtotime($reservation['date_debut']) <= time()) {
+            Flight::redirect('/reservation?erreur=La date de début est passée , la demande ne peut plus être validée');
+            return;
+        }
+
+        $reservationModel->valider($id);
+        Flight::redirect('/reservations?msg=éservation validée');
+    }
+
+    // gestionnaire refuse la demande
+    public function refuser($id) {
+        Auth::exiger(['gestionnaire']);
+        $reservationModel = new ReservationModel(Flight::db());
+        $reservation = $reservationModel->getReservationById($id);
+
+        if(!$reservation) {
+            Flight::notFound();
+            return;
+        }
+        if($reservation['statut'] !== 'en_attente') {
+            Flight::redirect('/reservations?erreur=Cette demande a déja été traité');
+            return;
+        }
+
+        $reservationModel->refuser($id);
+        Flight::redirect('/reservations?msg=Réservation refusée');
     }
 
     // Après une action, on revient sur la liste d'origine (adresse autorisée)
@@ -130,7 +174,7 @@ class ReservationController {
             Flight::halt(403, Flight::view()->fetch('Modal', ['page' => '403']));
             return;
         }
-        if ($reservation['statut'] !== 'confirmee') {
+        if (!in_array($reservation['statut'], ['en_attente', 'confirmee'])) {
             Flight::redirect($retour . '?erreur=Cette réservation ne peut plus être annulée');
             return;
         }

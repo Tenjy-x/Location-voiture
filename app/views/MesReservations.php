@@ -25,7 +25,7 @@
                     <?php if ($r['statut'] === 'confirmee' && $aCommence): ?><span class="badge badge-primary">En cours</span><?php endif; ?>
                 </td>
                 <td>
-                    <?php if ($r['statut'] === 'confirmee' && !$aCommence): ?>
+                    <?php if (in_array($r['statut'], ['en_attente', 'confirmee']) && !$aCommence): ?>
                         <form method="POST" action="/reservations/<?= $r['id_reservation'] ?>/annuler"
                               onsubmit="return confirm('Annuler cette réservation ?')">
                             <button class="btn btn-sm btn-danger">Annuler</button>

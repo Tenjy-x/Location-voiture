@@ -24,7 +24,15 @@
                     <?php if ($r['statut'] === 'confirmee' && $aCommence): ?><span class="badge badge-primary">En cours</span><?php endif; ?>
                 </td>
                 <td>
-                    <?php if ($r['statut'] === 'confirmee' && !$aCommence): ?>
+                    <?php if ($r['statut'] === 'en_attente'): ?>
+                        <form method="POST" action="/reservations/<?= $r['id_reservation'] ?>/valider" class="d-inline">
+                            <button class="btn btn-sm btn-success">Valider</button>
+                        </form>
+                        <form method="POST" action="/reservations/<?= $r['id_reservation'] ?>/refuser" class="d-inline"
+                              onsubmit="return confirm('Refuser cette demande ?')">
+                            <button class="btn btn-sm btn-outline-danger">Refuser</button>
+                        </form>
+                    <?php elseif ($r['statut'] === 'confirmee' && !$aCommence): ?>
                         <form method="POST" action="/reservations/<?= $r['id_reservation'] ?>/annuler"
                               onsubmit="return confirm('Annuler cette réservation ?')">
                             <input type="hidden" name="retour" value="/reservations">
