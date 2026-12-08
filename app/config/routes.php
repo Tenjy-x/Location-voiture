@@ -58,6 +58,7 @@ $router->group('', function (Router $router) use ($app) {
 
 	// Administration
 	$router->get('/admin/utilisateurs', [AdminController::class, 'utilisateurs']);
+	$router->get('/admin/utilisateurs/@id:[0-9]+', [AdminController::class, 'detail']);
 	$router->post('/admin/utilisateurs/@id:[0-9]+/role', [AdminController::class, 'changerRole']);
 	$router->post('/admin/utilisateurs/@id:[0-9]+/desactiver', [AdminController::class, 'desactiver']);
 	$router->post('/admin/utilisateurs/@id:[0-9]+/reactiver', [AdminController::class, 'reactiver']);

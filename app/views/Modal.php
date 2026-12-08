@@ -41,7 +41,7 @@ $erreur = $_GET['erreur'] ?? null;
                 <a class="nav-link" href="/mes-reservations">Mes réservations</a>
             </li>
 
-            <?php if ($role === 'admin'): ?>
+            <?php if (in_array($role, ['gestionnaire', 'admin'])): ?>
                 <li class="nav-item <?= strpos($chemin, '/admin/utilisateurs') === 0 ? 'active' : '' ?>">
                     <a class="nav-link" href="/admin/utilisateurs">Utilisateurs</a>
                 </li>

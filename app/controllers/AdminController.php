@@ -1,19 +1,42 @@
 <?php
 namespace app\controllers;
 
+use app\models\ReservationModel;
 use app\models\UtilisateurModel;
 use app\utils\Auth;
 use Flight;
 
 class AdminController {
 
+    // Liste : admin (avec les actions) et gestionnaire (lecture seule)
     public function utilisateurs() {
-        Auth::exiger(['admin']);
+        Auth::exiger(['gestionnaire', 'admin']);
         $userModel = new UtilisateurModel(Flight::db());
         Flight::render('Modal', [
             'page'         => 'Utilisateurs',
             'utilisateurs' => $userModel->getAllUsers(),
             'filAriane'    => [['label' => 'Administration'], ['label' => 'Utilisateurs']],
+        ]);
+    }
+
+    // Détail d'un utilisateur (lecture seule) : admin et gestionnaire
+    public function detail($id) {
+        Auth::exiger(['gestionnaire', 'admin']);
+        $userModel = new UtilisateurModel(Flight::db());
+        $u = $userModel->findByIdInclusInactif($id);
+        if (!$u) {
+            Flight::notFound();
+            return;
+        }
+        $reservationModel = new ReservationModel(Flight::db());
+        Flight::render('Modal', [
+            'page'         => 'UtilisateurDetail',
+            'u'            => $u,
+            'reservations' => $reservationModel->getReservationsByUser($id),
+            'filAriane'    => [
+                ['label' => 'Utilisateurs', 'url' => '/admin/utilisateurs'],
+                ['label' => $u['prenom'] . ' ' . $u['nom']],
+            ],
         ]);
     }
 

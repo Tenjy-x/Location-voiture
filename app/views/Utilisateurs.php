@@ -1,3 +1,4 @@
+<?php $estAdmin = $utilisateur['role'] === 'admin'; ?>
 <h2>Utilisateurs</h2>
 <table class="table bg-white shadow-sm">
     <thead class="thead-dark">
@@ -11,6 +12,8 @@
             <td>
                 <?php if ($u['id_utilisateur'] == $utilisateur['id_utilisateur']): ?>
                     <?= htmlspecialchars($u['role']) ?> (vous)
+                <?php elseif (!$estAdmin): ?>
+                    <?= htmlspecialchars($u['role']) ?>
                 <?php else: ?>
                     <form method="POST" action="/admin/utilisateurs/<?= $u['id_utilisateur'] ?>/role" class="form-inline">
                         <select name="role" class="form-control form-control-sm mr-1">
@@ -30,8 +33,9 @@
                 <?php endif; ?>
             </td>
             <td><?= date('d/m/Y', strtotime($u['date_inscription'])) ?></td>
-            <td>
-                <?php if ($u['id_utilisateur'] != $utilisateur['id_utilisateur']): ?>
+            <td class="d-flex">
+                <a href="/admin/utilisateurs/<?= $u['id_utilisateur'] ?>" class="btn btn-sm btn-outline-primary mr-1">Détail</a>
+                <?php if ($estAdmin && $u['id_utilisateur'] != $utilisateur['id_utilisateur']): ?>
                     <?php if ($u['est_actif']): ?>
                         <form method="POST" action="/admin/utilisateurs/<?= $u['id_utilisateur'] ?>/desactiver"
                               onsubmit="return confirm('Désactiver cet utilisateur ?')">
