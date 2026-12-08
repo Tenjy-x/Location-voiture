@@ -26,6 +26,13 @@ class VehiculeModel {
             $where .= " AND v.id_type = ?";
             $params[] = $filtres['type'];
         }
+        if ($filtres['dispo'] === 'disponible') {
+            $where .= " AND v.statut = 'disponible' AND NOT $occupe";
+        }elseif($filtres['dispo'] === 'indisponible'){
+            $where .="AND (v.statut <> 'disponible' OR $occupe)";
+        }elseif($filtres['dispo'] === 'maintenance'){
+            $where .="AND v.statut = 'maintenance'";
+        }
 
         // Un véhicule est "occupé" s'il a une réservation confirmée en ce moment
         $occupe = "EXISTS (SELECT 1 FROM reservation_voiture r JOIN statut_reservation s ON s.id_statut = r.id_statut WHERE r.id_vehicule = v.id_vehicule
@@ -45,6 +52,18 @@ class VehiculeModel {
         $st = $this->db->prepare("SELECT COUNT(*) AS total FROM vehicule v $where");
         $st->execute($params);
         return $st->fetch()['total'];
+    }
+
+    public function compterTotalActifs(){
+        $st = $this->db->prepare("SELECT COUNT(*) AS total FROM vehicule WHERE est_actif = TRUE");
+        $st->execute();
+        return (int) $st->fetch()['total'];
+    }
+
+    public function compterMaintenance(){
+        $st = $this->db->prepare("SELECT COUNT(*) AS total FROM vehicule WHERE est_actif = TRUE AND statut = 'maintenance'");
+        $st->execute();
+        return (int) $st->fetch()['total'];
     }
 
     // Liste filtrée, triée et paginée (tout est fait en SQL)
@@ -146,4 +165,6 @@ class VehiculeModel {
         $st->execute([$id]);
         return $st->fetchAll();
     }
+
+
 }

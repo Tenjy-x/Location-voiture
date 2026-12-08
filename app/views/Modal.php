@@ -24,6 +24,9 @@ $erreur = $_GET['erreur'] ?? null;
         $role = $utilisateur['role'];
         ?>
         <ul class="navbar-nav mr-auto">
+            <li class="nav-item <?= $chemin === '/tableau-de-bord' ? 'active' : '' ?>">
+                <a class="nav-link" href="/tableau-de-bord">Tableau de bord</a>
+            </li>
             <li class="nav-item <?= $chemin === '/calendrier' ? 'active' : '' ?>">
                 <a class="nav-link" href="/calendrier">Calendrier</a>
             </li>

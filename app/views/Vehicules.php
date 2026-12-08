@@ -34,6 +34,7 @@ function enteteTri($titre, $colonne, $filtres) {
         <option value="">Toutes disponibilités</option>
         <option value="disponible" <?= $filtres['dispo'] === 'disponible' ? 'selected' : '' ?>>Disponibles</option>
         <option value="indisponible" <?= $filtres['dispo'] === 'indisponible' ? 'selected' : '' ?>>Indisponibles</option>
+        <option value="maintenance" <?= $filtres['dispo'] === 'maintenance' ? 'selected' : '' ?>>En maintenance</option>
     </select>
 
     <input type="hidden" name="tri" value="<?= htmlspecialchars($filtres['tri']) ?>">
