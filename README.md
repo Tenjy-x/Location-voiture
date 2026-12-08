@@ -50,7 +50,7 @@ Cette commande revient à lancer `php -S localhost:8000 -t public`.
 
 **5. Ouvrir l'application**
 
-👉 **http://localhost:8000**
+**http://localhost:8000**
 
 Arrête le serveur avec `Ctrl + C`.
 
