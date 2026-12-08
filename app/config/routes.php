@@ -8,6 +8,7 @@ use app\controllers\ReservationController;
 use app\controllers\VehiculeController;
 use app\middlewares\SecurityHeadersMiddleware;
 use app\controllers\DashboardController;
+use app\utils\Auth;
 use flight\Engine;
 use flight\net\Router;
 
@@ -19,9 +20,15 @@ use flight\net\Router;
 $router->group('', function (Router $router) use ($app) {
 
 	$router->get('/', function () use ($app) {
-		$app->redirect('/tableau-de-bord');
+		$utilisateur = Auth::utilisateur();
+		if (($utilisateur && $utilisateur['role'] === 'admin')) {
+			$app->redirect('/tableau-de-bord');
+		}else {
+			$app->redirect('/vehicules');
+		}
 	});
 	
+	$router->get('/tableau-de-bord', [DashboardController::class, 'afficher']);
 	// Connexion / déconnexion
 	$router->get('/login', [LoginController::class, 'afficher']);
 	$router->post('/login', [LoginController::class, 'connexion']);

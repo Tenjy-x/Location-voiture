@@ -151,7 +151,7 @@ class ReservationModel {
     }
 
     public function getEnRetard(){
-        $st = $this->db->prepare("SELECT $this->colonnes, c.immatriculation, v.marque, v.modele, u.nom, u.prenom
+        $st = $this->db->prepare("SELECT $this->colonnes, v.immatriculation, v.marque, v.modele, u.nom, u.prenom
         FROM reservation_voiture r
         JOIN statut_reservation s ON s.id_statut = r.id_statut
         JOIN vehicule v ON v.id_vehicule = r.id_vehicule

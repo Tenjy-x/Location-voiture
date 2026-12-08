@@ -8,7 +8,7 @@ use Flight;
 
 class DashboardController{
     public function afficher(){
-        $utilisateur = Auth::exiger();
+        $utilisateur = Auth::exiger(['admin']);
         $mois = Flight::request()->query->mois ?? date('Y-m');
         $premierJour = strtotime($mois . '-01');
         $debutMois = date('Y-m-01 00:00:00', $premierJour);
