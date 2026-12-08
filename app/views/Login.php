@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <title>Connexion - Gestion de flotte</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
     <link rel="stylesheet" href="/css/style.css">
 </head>
 <body class="bg-light">
