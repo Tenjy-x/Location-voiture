@@ -7,7 +7,7 @@
 <?php else: ?>
     <table class="table bg-white shadow-sm">
         <thead class="thead-dark">
-        <tr><th>Véhicule</th><th>Demandeur</th><th>Du</th><th>Au</th><th>Motif</th><th>Statut</th><th>Actions</th></tr>
+        <tr><th>Véhicule</th><th>Demandeur</th><th>Du</th><th>Au</th><th>Prix</th><th>Motif</th><th>Statut</th><th>Actions</th></tr>
         </thead>
         <tbody>
         <?php foreach ($reservations as $r):
@@ -18,6 +18,13 @@
                 <td><?= htmlspecialchars($r['prenom'] . ' ' . $r['nom']) ?></td>
                 <td><?= date('d/m/Y H:i', strtotime($r['date_debut'])) ?></td>
                 <td><?= date('d/m/Y H:i', strtotime($r['date_fin'])) ?></td>
+                <td>
+                <?= \app\utils\Tarif::formater(\app\utils\Tarif::total($r['date_debut'], $r['date_fin'], $r['prix_jour'])) ?><br>
+                <small class="text-muted">
+                    <?= \app\utils\Tarif::formater($r['prix_jour']) ?>/j ×
+                    <?= \app\utils\Tarif::nombreJours($r['date_debut'], $r['date_fin']) ?> j
+                </small>
+                </td>
                 <td><?= htmlspecialchars($r['motif']) ?></td>
                 <td>
                     <span class="badge badge-<?= htmlspecialchars($r['statut_couleur']) ?>"><?= htmlspecialchars($r['statut_libelle']) ?></span>
