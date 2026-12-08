@@ -75,7 +75,7 @@ class VehiculeModel {
         $ordre = $filtres['ordre'] === 'desc' ? 'DESC' : 'ASC';
         $decalage = ($page - 1) * $parPage;
 
-        $sql = "SELECT v.*, t.nom_type,
+        $sql = "SELECT v.*, t.nom_type,t.prix_jour,
                     EXISTS (SELECT 1 FROM reservation_voiture r JOIN statut_reservation s ON s.id_statut = r.id_statut WHERE r.id_vehicule = v.id_vehicule
                             AND s.code = 'confirmee' AND r.date_debut <= datetime('now', 'localtime') AND r.date_fin > datetime('now', 'localtime')) AS occupe
                 FROM vehicule v
@@ -89,7 +89,7 @@ class VehiculeModel {
     }
 
     public function getVehiculeById($id) {
-        $st = $this->db->prepare("SELECT v.*, t.nom_type FROM vehicule v JOIN type_vehicule t ON t.id_type = v.id_type
+        $st = $this->db->prepare("SELECT v.*, t.nom_type,t.prix_jour FROM vehicule v JOIN type_vehicule t ON t.id_type = v.id_type
                                   WHERE v.id_vehicule = ? AND v.est_actif = TRUE");
         $st->execute([$id]);
         return $st->fetch();
@@ -97,7 +97,9 @@ class VehiculeModel {
 
     // Véhicules qu'on peut réserver (pour la liste déroulante)
     public function getVehiculesDisponibles() {
-        $st = $this->db->prepare("SELECT * FROM vehicule WHERE est_actif = TRUE AND statut = 'disponible' ORDER BY marque, modele");
+        $st = $this->db->prepare("SELECT v.*, t.nom_type,t.prix_jour FROM vehicule v
+        JOIN type_vehicule t ON t.id_type = v.id_type
+        WHERE v.est_actif = TRUE AND v.statut = 'disponible' ORDER BY v.marque, v.modele");
         $st->execute();
         return $st->fetchAll();
     }

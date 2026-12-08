@@ -43,7 +43,8 @@ CREATE TABLE jeton (
 CREATE TABLE type_vehicule (
     id_type INTEGER PRIMARY KEY AUTOINCREMENT,
     nom_type VARCHAR(100) NOT NULL UNIQUE,
-    description_type TEXT
+    description_type TEXT,
+    prix_jour INTEGER NOT NULL DEFAULT 0
 );
 
 -- Table des véhicules

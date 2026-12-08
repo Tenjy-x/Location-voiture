@@ -8,12 +8,12 @@ INSERT INTO utilisateur (nom, prenom, email, mot_de_passe, role) VALUES
 ('Andriamanga', 'Fara', 'employe2@flotte.mg', '$2y$12$wSq8mOIXqtyOgdxz9S5FueDX9anKs2.DNjZQiBpyV3D6TERY6CJlS', 'employe');
 
 -- 2. Types de véhicule
-INSERT INTO type_vehicule (nom_type, description_type) VALUES
-('Citadine', 'Petite voiture pour la ville'),
-('Berline', 'Voiture confortable pour les longs trajets'),
-('4x4', 'Véhicule tout-terrain'),
-('Utilitaire', 'Transport de matériel'),
-('Minibus', 'Transport de groupe');
+INSERT INTO type_vehicule (nom_type, description_type, prix_jour) VALUES
+('Citadine', 'Petite voiture pour la ville', 50000),
+('Berline', 'Voiture confortable pour les longs trajets', 80000),
+('4x4', 'Véhicule tout-terrain', 120000),
+('Utilitaire', 'Transport de matériel', 100000),
+('Minibus', 'Transport de groupe', 150000);
 
 -- 3. Véhicules
 INSERT INTO vehicule (immatriculation, marque, modele, id_type, nb_places, kilometrage, statut) VALUES

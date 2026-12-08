@@ -89,10 +89,11 @@ class ReservationModel {
 
     // Réservations d'un utilisateur, avec les infos du véhicule
     public function getReservationsByUser($idUtilisateur) {
-        $st = $this->db->prepare("SELECT $this->colonnes, v.immatriculation, v.marque, v.modele
+        $st = $this->db->prepare("SELECT $this->colonnes, v.immatriculation, v.marque, v.modele,t.prix_jour
                                   FROM reservation_voiture r
                                   JOIN statut_reservation s ON s.id_statut = r.id_statut
                                   JOIN vehicule v ON v.id_vehicule = r.id_vehicule
+                                  JOIN type_vehicule t ON t.id_type = v.id_type
                                   WHERE r.id_utilisateur = ?
                                   ORDER BY r.date_debut DESC");
         $st->execute([$idUtilisateur]);
@@ -101,11 +102,12 @@ class ReservationModel {
 
     // Toutes les réservations (gestionnaire / admin)
     public function getAllReservations() {
-        $st = $this->db->prepare("SELECT $this->colonnes, v.immatriculation, v.marque, v.modele, u.nom, u.prenom
+        $st = $this->db->prepare("SELECT $this->colonnes, v.immatriculation, v.marque, v.modele, u.nom, u.prenom, t.prix_jour
                                   FROM reservation_voiture r
                                   JOIN statut_reservation s ON s.id_statut = r.id_statut
                                   JOIN vehicule v ON v.id_vehicule = r.id_vehicule
                                   JOIN utilisateur u ON u.id_utilisateur = r.id_utilisateur
+                                  JOIN type_vehicule t ON t.id_type = v.id_type
                                   ORDER BY r.date_debut DESC");
         $st->execute();
         return $st->fetchAll();
