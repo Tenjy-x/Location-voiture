@@ -7,6 +7,7 @@ use app\controllers\ProfilController;
 use app\controllers\ReservationController;
 use app\controllers\VehiculeController;
 use app\middlewares\SecurityHeadersMiddleware;
+use app\controllers\DashboardController;
 use flight\Engine;
 use flight\net\Router;
 
@@ -18,9 +19,9 @@ use flight\net\Router;
 $router->group('', function (Router $router) use ($app) {
 
 	$router->get('/', function () use ($app) {
-		$app->redirect('/vehicules');
+		$app->redirect('/tableau-de-bord');
 	});
-
+	
 	// Connexion / déconnexion
 	$router->get('/login', [LoginController::class, 'afficher']);
 	$router->post('/login', [LoginController::class, 'connexion']);
