@@ -26,22 +26,22 @@ class VehiculeModel {
             $where .= " AND v.id_type = ?";
             $params[] = $filtres['type'];
         }
+        
+        // Un véhicule est "occupé" s'il a une réservation confirmée en ce moment
+        $occupe = "EXISTS (SELECT 1 FROM reservation_voiture r JOIN statut_reservation s ON s.id_statut = r.id_statut WHERE r.id_vehicule = v.id_vehicule
+                   AND s.code = 'confirmee' AND r.date_debut <= datetime('now', 'localtime') AND r.date_fin > datetime('now', 'localtime'))";
+                   
+        if ($filtres['dispo'] === 'disponible') {
+            $where .= " AND v.statut = 'disponible' AND NOT $occupe";
+        } elseif ($filtres['dispo'] === 'indisponible') {
+            $where .= " AND (v.statut <> 'disponible' OR $occupe)";
+        }
         if ($filtres['dispo'] === 'disponible') {
             $where .= " AND v.statut = 'disponible' AND NOT $occupe";
         }elseif($filtres['dispo'] === 'indisponible'){
             $where .="AND (v.statut <> 'disponible' OR $occupe)";
         }elseif($filtres['dispo'] === 'maintenance'){
             $where .="AND v.statut = 'maintenance'";
-        }
-
-        // Un véhicule est "occupé" s'il a une réservation confirmée en ce moment
-        $occupe = "EXISTS (SELECT 1 FROM reservation_voiture r JOIN statut_reservation s ON s.id_statut = r.id_statut WHERE r.id_vehicule = v.id_vehicule
-                   AND s.code = 'confirmee' AND r.date_debut <= datetime('now', 'localtime') AND r.date_fin > datetime('now', 'localtime'))";
-
-        if ($filtres['dispo'] === 'disponible') {
-            $where .= " AND v.statut = 'disponible' AND NOT $occupe";
-        } elseif ($filtres['dispo'] === 'indisponible') {
-            $where .= " AND (v.statut <> 'disponible' OR $occupe)";
         }
         return $where;
     }
