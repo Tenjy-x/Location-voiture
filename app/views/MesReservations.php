@@ -18,7 +18,7 @@
                     <small><?= htmlspecialchars($r['marque'] . ' ' . $r['modele']) ?></small></td>
                 <td><?= date('d/m/Y H:i', strtotime($r['date_debut'])) ?></td>
                 <td><?= date('d/m/Y H:i', strtotime($r['date_fin'])) ?></td>
-                <td><?= \app\Utils::formater(\app\utils\Tarif::total($r['date_debut'], $r['date_fin'], $r['prix_jour'])) ?><br>
+                <td><?= \app\utils\Tarif::formater(\app\utils\Tarif::total($r['date_debut'], $r['date_fin'], $r['prix_jour'])) ?><br>
                 <small class="text-muted">
                     <?= \app\utils\Tarif::formater($r['prix_jour']) ?>/jour x
                     <?= \app\utils\Tarif::nbJours($r['date_debut'], $r['date_fin']) ?> jours

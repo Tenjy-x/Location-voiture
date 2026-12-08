@@ -24,6 +24,7 @@
             <div class="card-header">Informations</div>
             <ul class="list-group list-group-flush">
                 <li class="list-group-item">Type : <b><?= htmlspecialchars($vehicule['nom_type']) ?></b></li>
+                <li class="list-group-item">Tarif : <b><?= \app\utils\Tarif::formater($vehicule['prix_jour']) ?> / jour</b></li>
                 <li class="list-group-item">Places : <b><?= $vehicule['nb_places'] ?></b></li>
                 <li class="list-group-item">Kilométrage : <b><?= number_format($vehicule['kilometrage'], 0, ',', ' ') ?> km</b></li>
                 <li class="list-group-item">Statut : <b><?= htmlspecialchars($vehicule['statut']) ?></b></li>
@@ -55,8 +56,8 @@
                         <tr>
                             <td><?= date('d/m/Y H:i', strtotime($r['date_debut'])) ?></td>
                             <td><?= date('d/m/Y H:i', strtotime($r['date_fin'])) ?></td>
-                            <td><?= \app\utils\Tarif::formater($r['prix_jour']) ?></td>
                             <td><?= htmlspecialchars($r['prenom'] . ' ' . $r['nom']) ?></td>
+                            <td><?= \app\utils\Tarif::formater($r['prix_jour']) ?></td>
                         </tr>
                     <?php endforeach; ?>
                 </table>

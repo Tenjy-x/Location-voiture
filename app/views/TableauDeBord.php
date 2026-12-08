@@ -12,7 +12,7 @@ $libelleMois = $nomsMois[substr($mois, 5, 2)] . ' ' . substr($mois, 0, 4);
 
 <!-- Indicateurs (chacun daté) -->
 <div class="row">
-    <div class="col-6 col-md-3 mb-3">
+    <div class="col-6 col-md-4 mb-3">
         <div class="card border-info h-100 shadow-sm">
             <div class="card-body">
                 <div class="text-muted small">Véhicules disponibles <b>(maintenant)</b></div>
@@ -22,7 +22,7 @@ $libelleMois = $nomsMois[substr($mois, 5, 2)] . ' ' . substr($mois, 0, 4);
             </div>
         </div>
     </div>
-    <div class="col-6 col-md-3 mb-3">
+    <div class="col-6 col-md-4 mb-3">
         <div class="card border-warning h-100 shadow-sm">
             <div class="card-body">
                 <div class="text-muted small">En maintenance <b>(actuellement)</b></div>
@@ -31,7 +31,7 @@ $libelleMois = $nomsMois[substr($mois, 5, 2)] . ' ' . substr($mois, 0, 4);
             </div>
         </div>
     </div>
-    <div class="col-6 col-md-3 mb-3">
+    <div class="col-6 col-md-4 mb-3">
         <div class="card border-primary h-100 shadow-sm">
             <div class="card-body">
                 <div class="text-muted small">Réservations <b>(aujourd'hui)</b></div>
@@ -40,12 +40,31 @@ $libelleMois = $nomsMois[substr($mois, 5, 2)] . ' ' . substr($mois, 0, 4);
             </div>
         </div>
     </div>
-    <div class="col-6 col-md-3 mb-3">
+    <div class="col-6 col-md-4 mb-3">
         <div class="card border-secondary h-100 shadow-sm">
             <div class="card-body">
                 <div class="text-muted small">Réservations <b>(<?= $libelleMois ?>)</b></div>
                 <div class="display-4"><?= (int) $reservationsPeriode ?></div>
                 <a class="small" href="<?= $estGestion ? '/reservations' : '/mes-reservations' ?>">Voir les réservations →</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 mb-3">
+        <div class="card border-success h-100 shadow-sm">
+            <div class="card-body">
+                <div class="text-muted small">Chiffre d'affaires <b>(<?= $libelleMois ?>)</b></div>
+                <div class="h2 mb-1"><?= \app\utils\Tarif::formater($chiffreAffaires) ?></div>
+                <div class="small text-muted">confirmées + terminées</div>
+                <a class="small" href="/reservations">Voir les réservations →</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 mb-3">
+        <div class="card border-danger h-100 shadow-sm">
+            <div class="card-body">
+                <div class="text-muted small">Réservations en attente <b>(à traiter)</b></div>
+                <div class="display-4"><?= (int) $enAttente ?></div>
+                <a class="small" href="/reservations">Traiter les demandes →</a>
             </div>
         </div>
     </div>

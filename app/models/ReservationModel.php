@@ -115,10 +115,12 @@ class ReservationModel {
 
     // Réservations à venir ou en cours d'un véhicule
     public function getReservationsAVenir($idVehicule) {
-        $st = $this->db->prepare("SELECT $this->colonnes, u.nom, u.prenom
+        $st = $this->db->prepare("SELECT $this->colonnes, u.nom, u.prenom, t.prix_jour
                                   FROM reservation_voiture r
                                   JOIN statut_reservation s ON s.id_statut = r.id_statut
                                   JOIN utilisateur u ON u.id_utilisateur = r.id_utilisateur
+                                  JOIN vehicule v ON v.id_vehicule = r.id_vehicule
+                                  JOIN type_vehicule t ON t.id_type = v.id_type
                                   WHERE r.id_vehicule = ? AND s.code IN ('en_attente' , 'confirmee') AND r.date_fin > datetime('now', 'localtime')
                                   ORDER BY r.date_debut");
         $st->execute([$idVehicule]);
@@ -198,5 +200,33 @@ class ReservationModel {
             $resultat[$row['jour']] = (int) $row['total'];
         }
         return $resultat;
+    }
+
+    // Nombre de réservations en attente de validation (à traiter maintenant)
+    public function compterEnAttente(){
+        $st = $this->db->prepare("SELECT COUNT(*) AS total
+        FROM reservation_voiture r
+        JOIN statut_reservation s ON s.id_statut = r.id_statut
+        WHERE s.code = 'en_attente'");
+        $st->execute();
+        return (int) $st->fetch()['total'];
+    }
+
+    // Chiffre d'affaires des réservations confirmées ou terminées démarrant sur la période
+    public function chiffreAffaires($debut, $fin){
+        $st = $this->db->prepare("SELECT r.date_debut, r.date_fin, t.prix_jour
+        FROM reservation_voiture r
+        JOIN statut_reservation s ON s.id_statut = r.id_statut
+        JOIN vehicule v ON v.id_vehicule = r.id_vehicule
+        JOIN type_vehicule t ON t.id_type = v.id_type
+        WHERE s.code IN ('confirmee', 'terminee')
+        AND r.date_debut >= ? AND r.date_debut < ?");
+        $st->execute([$debut, $fin]);
+
+        $total = 0;
+        foreach ($st->fetchAll() as $r) {
+            $total += \app\utils\Tarif::total($r['date_debut'], $r['date_fin'], $r['prix_jour']);
+        }
+        return $total;
     }
 }

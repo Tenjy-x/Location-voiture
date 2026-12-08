@@ -29,12 +29,15 @@ class DashboardController{
         $reservationsPeriode = $reservationModel->compterPeriodes($debutMois, $finMois);
         $parJour = $reservationModel->getReservationsParJour($debutMois, $finMois);
 
+        $chiffreAffaires = $reservationModel->chiffreAffaires($debutMois, $finMois);
+        $enAttente = $reservationModel->compterEnAttente();
+
         $estGestion = in_array($utilisateur['role'], ['gestionnaire', 'admin']);
         $retards = $estGestion ? $reservationModel->getEnRetard() : [];
 
         $nbJours = (int) date('t', $premierJour);
         $jours = [];
-        for ($j=0; $j <= $nbJours ; $j++) { 
+        for ($j = 1; $j <= $nbJours; $j++) {
             $date = $mois . '-' . str_pad($j, 2, '0', STR_PAD_LEFT);
             $jours[$date] = $parJour[$date] ?? 0;
         }
@@ -50,6 +53,8 @@ class DashboardController{
             'maintenance'         => $maintenance,
             'reservationsJour'    => $reservationsJour,
             'reservationsPeriode' => $reservationsPeriode,
+            'chiffreAffaires'     => $chiffreAffaires,
+            'enAttente'           => $enAttente,
             'jours'               => $jours,
             'maxJour'             => $maxJour,
             'retards'             => $retards,
