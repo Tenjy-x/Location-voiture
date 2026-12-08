@@ -23,6 +23,8 @@ function erreurChamp($erreurs, $champ) {
         <label>Véhicule</label>
         <select name="id_vehicule" class="form-control">
             <option value="">-- Choisir un véhicule --</option>
+            <?= htmlspecialchars($v['immatriculation'] . ' - ' . $v['marque'] . ' ' . $v['modele']
+            . ' — ' . $v['nom_type'] . ' — ' . \app\utils\Tarif::formater($v['prix_jour']) . '/j') ?>
             <?php foreach ($vehicules as $v): ?>
                 <option value="<?= $v['id_vehicule'] ?>" <?= $saisie['id_vehicule'] == $v['id_vehicule'] ? 'selected' : '' ?>>
                     <?= htmlspecialchars($v['immatriculation'] . ' - ' . $v['marque'] . ' ' . $v['modele']) ?>
