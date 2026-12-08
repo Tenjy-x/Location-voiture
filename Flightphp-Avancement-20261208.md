@@ -67,16 +67,16 @@
 
 ## Étape 2 : Commandes et lignes de commande
 
-| Fonction                                                                  | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-| ------------------------------------------------------------------------- | ---- | ---- | -------------------------------------- |
-| Tables `Order` et `OrderLine` ajoutées au schéma                          | [ ]  | …    | …                                      |
-| Création d'une commande avec plusieurs lignes                             | [ ]  | …    | …                                      |
-| Prix unitaire copié dans la ligne (`unit_price`)                          | [ ]  | …    | …                                      |
-| Total de la commande recalculé à chaque modification des lignes           | [ ]  | …    | …                                      |
-| Statuts (draft, validated, delivered, cancelled) et changements de statut | [ ]  | …    | …                                      |
-| Liste et détail d'une commande avec le client et les lignes               | [ ]  | …    | …                                      |
-| Un utilisateur ne modifie que ses propres commandes                       | [ ]  | …    | …                                      |
-| Annulation d'une commande par le gestionnaire                             | [ ]  | …    | …                                      |
+| Fonction                                                                  | Fait | Date       | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| ------------------------------------------------------------------------- | ---- | ---------- | -------------------------------------- |
+| Tables `Order` et `OrderLine` ajoutées au schéma                          | [ ]  | …          | …                                      |
+| Création d'une commande avec plusieurs lignes                             | [ ]  | …          | …                                      |
+| Prix unitaire copié dans la ligne (`unit_price`)                          | [ ]  | …          | …                                      |
+| Total de la commande recalculé à chaque modification des lignes           | [ ]  | …          | …                                      |
+| Statuts (draft, validated, delivered, cancelled) et changements de statut | [x]  | 2026-12-08 | 3920                                   |
+| Liste et détail d'une commande avec le client et les lignes               | [x]  | 2026-12-08 | 3920                                   |
+| Un utilisateur ne modifie que ses propres commandes                       | [ ]  | …          | …                                      |
+| Annulation d'une commande par le gestionnaire                             | [x]  | 2026-12-08 | 3920                                   |
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
 
@@ -84,19 +84,19 @@
 
 **Test réalisé pour vérifier la règle des droits (exemple : un utilisateur ouvre la commande d'un autre) et résultat :**
 
-…
+un utilisateur ne peut pas voir d'autres commandes a part ses commandes
 
 ---
 
 ## Étape 3 : Tri, recherche et filtres
 
-| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-|---|---|---|---|
-| Tri par colonne sur l'ensemble des données (côté serveur) | [ ] | … | … |
-| Recherche textuelle avec délai de déclenchement | [ ] | … | … |
-| Filtres (statut, date, catégorie) | [ ] | … | … |
-| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [ ] | … | … |
-| Message clair quand aucun résultat ne correspond | [ ] | … | … |
+| Fonction                                                              | Fait | Date       | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| --------------------------------------------------------------------- | ---- | ---------- | -------------------------------------- |
+| Tri par colonne sur l'ensemble des données (côté serveur)             | [x]  | 2026-12-07 | 3920                                   |
+| Recherche textuelle avec délai de déclenchement                       | [ ]  | …          | …                                      |
+| Filtres (statut, date, catégorie)                                     | [x]  | 2026-12-07 | 3920                                   |
+| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [x]  | 2026-12-07 | 3920                                   |
+| Message clair quand aucun résultat ne correspond                      | [x]  | 2026-12-07 | 3920                                   |
 
 **Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL :**
 
@@ -108,10 +108,10 @@
 
 ## Étape 4 : Formulaires complets
 
-- [ ] Message d'erreur affiché près du champ concerné
-- [ ] Saisie conservée après une erreur
+- [x] Message d'erreur affiché près du champ concerné
+- [x] Saisie conservée après une erreur
 - [ ] Protection contre le double envoi (bouton désactivé ou jeton)
-- [ ] Validation côté serveur au moins aussi stricte que côté client
+- [x] Validation côté serveur au moins aussi stricte que côté client
 - [ ] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
 
 | Formulaire | Règles de validation | Message d'erreur affiché |
@@ -136,21 +136,21 @@
 
 ## Étape 6 : Tableau de bord
 
-| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-|---|---|---|---|
-| Commandes du jour | [ ] | … | … |
-| Chiffre d'affaires | [ ] | … | … |
-| Commandes en attente | [ ] | … | … |
-| Choix de la période | [ ] | … | … |
-| Graphique d'évolution adapté à la donnée | [ ] | … | … |
-| Totaux identiques à ceux des listes | [ ] | … | … |
+| Fonction                                 | Fait | Date       | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| ---------------------------------------- | ---- | ---------- | -------------------------------------- |
+| Commandes du jour                        | [ ]  | …          | …                                      |
+| Chiffre d'affaires                       | [ ]  | …          | …                                      |
+| Commandes en attente                     | [ ]  | …          | …                                      |
+| Choix de la période                      | [x]  | 2026-12-08 | 4161                                   |
+| Graphique d'évolution adapté à la donnée | [x]  | 2026-12-08 | 4161                                   |
+| Totaux identiques à ceux des listes      | [x]  | 2026-12-08 | 4161                                   |
 
-**Type de graphique choisi et justification :** …
+**Type de graphique choisi et justification :** graphique en Baton car il y a des reservations qui peuvent se chevaucher 
 
 **Requête SQL principale du tableau de bord (à coller) :**
 
 ```sql
-…
+
 ```
 
 ---
@@ -176,7 +176,7 @@ UPDATE utilisateur SET nom = ?, prenom = ?, email = ? WHERE id_utilisateur = ?
 - [ ] Indicateur de chargement ou retour visuel après une action
 - [x] État « liste vide » avec consigne
 - [ ] Aucune trace technique affichée à l'utilisateur
-- [ ] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
+- [x] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
 
 **Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** …
 
@@ -185,7 +185,7 @@ UPDATE utilisateur SET nom = ?, prenom = ?, email = ? WHERE id_utilisateur = ?
 ## Étape 9 : Design finalisé
 
 - [ ] Charte d'une page (logo, couleur principale, couleur d'accent, ton des messages)
-- [ ] Composants cohérents (trois niveaux de boutons au maximum, champs et tableaux homogènes)
+- [x] Composants cohérents (trois niveaux de boutons au maximum, champs et tableaux homogènes)
 - [ ] Contraste du texte vérifié avec un outil (valeur mesurée : …)
 - [ ] Affichage correct sur téléphone
 - [ ] Parcours « prendre une commande » testé auprès d'au moins une personne extérieure au binôme
@@ -198,22 +198,22 @@ UPDATE utilisateur SET nom = ?, prenom = ?, email = ? WHERE id_utilisateur = ?
 
 ## Étape 10 : Jalon final et démonstration
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
+- [x] Dépôt Git propre, avec un historique de commits lisible
 - [x] `README` à jour (installation, lancement, comptes de démonstration)
-- [ ] `schema.sql` et `seed.sql` à jour
+- [x] `schema.sql` et `seed.sql` à jour
 - [ ] Maquettes et charte ajoutées au dépôt
 - [ ] Note de recherche complète, sources incluses
 
 **Scénario de démonstration réalisé sans erreur :**
 
-- [ ] S'inscrire, puis se connecter
-- [ ] Créer un client avec une erreur volontaire dans le formulaire, puis la corriger
+- [x] S'inscrire, puis se connecter
+- [x] Créer un client avec une erreur volontaire dans le formulaire, puis la corriger
 - [ ] Créer une commande de deux lignes pour ce client
-- [ ] Filtrer et trier la liste des commandes, puis ouvrir le détail de l'une d'elles
-- [ ] Tenter une action interdite avec un compte utilisateur et obtenir un refus clair
-- [ ] Supprimer un élément avec confirmation et vérifier le comportement des données liées
-- [ ] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
-- [ ] Changer son mot de passe en saisissant l'ancien
+- [x] Filtrer et trier la liste des commandes, puis ouvrir le détail de l'une d'elles
+- [x] Tenter une action interdite avec un compte utilisateur et obtenir un refus clair
+- [x] Supprimer un élément avec confirmation et vérifier le comportement des données liées
+- [x] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
+- [x] Changer son mot de passe en saisissant l'ancien
 
 **Adresse du dernier commit : …**
 
@@ -223,9 +223,11 @@ UPDATE utilisateur SET nom = ?, prenom = ?, email = ? WHERE id_utilisateur = ?
 
 Une ligne par usage significatif (génération de code, correction d'erreur, explication, idée de conception).
 
-| Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
-|---|---|---|---|---|
-| … | … | … | … | … |
+| Étape                              | Outil utilisé | Demande faite (résumée)                                                        | Vérification effectuée                 | Modifications apportées au résultat |
+| ---------------------------------- | ------------- | ------------------------------------------------------------------------------ | -------------------------------------- | ----------------------------------- |
+| Design                             |               | Design pro                                                                     | …                                      | …                                   |
+| Detail                             |               | Generer des fonction dans model et Controller pour avoir le detail d'un client |                                        | Affichage du detail                 |
+| Gestionnaire/confirmation ou refus |               | Modifier les requetes dans Model et changer les statuts                        | Verification des controllers et Models | Acceptation ou refus qui marche     |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -249,19 +251,24 @@ Une ligne par séance de travail.
 
 ## Répartition globale du travail
 
-| Membre | Principales contributions |
-|---|---|
-| Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+| Membre              | Principales contributions       |
+| ------------------- | ------------------------------- |
+| Membre 1 (ETU 3920) | Cote Client / gestionnaire      |
+| Membre 2 (ETU 4161) | admin / connexion / inscription |
 
 ---
 
 ## Bilan du binôme
 
-**Points réussis :** …
+**Points réussis :** 
+- Detail
+- Tableau(tri , recherche...)
+- validation du gestionnaire
+- Tableau de bord
 
-**Difficultés principales du projet :** …
+**Difficultés principales du projet :** 
+- faire les requetes dans models
 
 **Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** Requete Sql 
