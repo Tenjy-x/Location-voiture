@@ -3,6 +3,7 @@
 use app\controllers\AdminController;
 use app\controllers\CalendrierController;
 use app\controllers\LoginController;
+use app\controllers\ProfilController;
 use app\controllers\ReservationController;
 use app\controllers\VehiculeController;
 use app\middlewares\SecurityHeadersMiddleware;
@@ -46,6 +47,11 @@ $router->group('', function (Router $router) use ($app) {
 	$router->get('/reservations', [ReservationController::class, 'toutesReservations']);
 	$router->post('/reservations/@id:[0-9]+/annuler', [ReservationController::class, 'annuler']);
 	$router->post('/reservations/@id:[0-9]+/terminer', [ReservationController::class, 'terminer']);
+
+	// Profil
+	$router->get('/profil', [ProfilController::class, 'afficher']);
+	$router->post('/profil', [ProfilController::class, 'modifierInfos']);
+	$router->post('/profil/mot-de-passe', [ProfilController::class, 'changerMotDePasse']);
 
 	// Calendrier
 	$router->get('/calendrier', [CalendrierController::class, 'afficher']);

@@ -46,6 +46,10 @@ $erreur = $_GET['erreur'] ?? null;
                     <a class="nav-link" href="/admin/utilisateurs">Utilisateurs</a>
                 </li>
             <?php endif; ?>
+
+            <li class="nav-item <?= $chemin === '/profil' ? 'active' : '' ?>">
+                <a class="nav-link" href="/profil">Mon profil</a>
+            </li>
         </ul>
         <span class="navbar-text mr-3">
             <?= htmlspecialchars($utilisateur['prenom'] . ' ' . $utilisateur['nom']) ?>
