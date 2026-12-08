@@ -55,7 +55,7 @@ class ReservationModel {
         $st->execute($data);
         $this->ajouterHistorique($this->db->lastInsertId(), 'confirmee');
     }
-
+    
     public function annuler($id) {
         $this->changerStatut($id, 'annulee');
     }

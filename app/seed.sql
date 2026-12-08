@@ -39,7 +39,8 @@ INSERT INTO statut_reservation (code, libelle, couleur, est_final, ordre) VALUES
 ('en_attente', 'En attente', 'warning', 0, 1),
 ('confirmee',  'Confirmée',  'info',    0, 2),
 ('terminee',   'Terminée',   'success', 1, 3),
-('annulee',    'Annulée',    'danger',  1, 4);
+('annulee',    'Annulée',    'danger',  1, 4),
+('refusee', 'Refusée' , 'danger' , 1 , 5);
 
 -- 6. Réservations de test
 -- Les dates s'écrivent simplement 'AAAA-MM-JJ HH:MM:SS'
