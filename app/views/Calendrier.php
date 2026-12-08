@@ -6,7 +6,7 @@
     <a class="btn btn-outline-secondary" href="/calendrier?mois=<?= $moisSuiv ?>">Mois suivant ›</a>
 </div>
 
-<table class="table table-bordered bg-white" style="table-layout: fixed;">
+<table class="table table-bordered bg-white calendrier">
     <thead class="thead-light">
     <tr><th>Lun</th><th>Mar</th><th>Mer</th><th>Jeu</th><th>Ven</th><th>Sam</th><th>Dim</th></tr>
     </thead>
@@ -22,7 +22,7 @@
             $colonne++;
             $estAujourdhui = $date === date('Y-m-d');
         ?>
-            <td style="height: 110px; vertical-align: top;" class="<?= $estAujourdhui ? 'table-info' : '' ?>">
+            <td class="<?= $estAujourdhui ? 'table-info' : '' ?>">
                 <div class="d-flex justify-content-between">
                     <b><?= (int) substr($date, 8, 2) ?></b>
                     <?php if ($date >= date('Y-m-d')): ?>

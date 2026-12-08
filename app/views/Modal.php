@@ -34,66 +34,7 @@ function lien($url, $texte, $icone, $actif) {
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Gestion de flotte</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
-    <style>
-        body { background: #f4f6f9; }
-
-        /* ---- Sidebar ---- */
-        .sidebar {
-            position: fixed; top: 0; left: 0; bottom: 0; width: 250px;
-            background: #1e2532; color: #aab3c5;
-            display: flex; flex-direction: column; z-index: 1030;
-            transition: transform .2s;
-        }
-        .sb-marque {
-            display: flex; align-items: center; gap: 10px;
-            padding: 20px 22px; color: #fff; font-weight: 600; font-size: 1.1rem;
-            border-bottom: 1px solid rgba(255,255,255,.07); text-decoration: none;
-        }
-        .sb-marque:hover { color: #fff; text-decoration: none; }
-        .sb-logo {
-            width: 34px; height: 34px; border-radius: 8px; background: #3b82f6;
-            display: flex; align-items: center; justify-content: center; color: #fff;
-        }
-        .sb-nav { flex: 1; overflow-y: auto; padding: 14px 12px; }
-        .sb-titre {
-            font-size: .7rem; text-transform: uppercase; letter-spacing: .08em;
-            color: #6b7489; padding: 14px 12px 6px;
-        }
-        .sb-lien {
-            display: flex; align-items: center; gap: 12px;
-            padding: 9px 12px; margin-bottom: 2px; border-radius: 6px;
-            color: #aab3c5; font-size: .92rem; text-decoration: none;
-        }
-        .sb-lien:hover { background: rgba(255,255,255,.06); color: #fff; text-decoration: none; }
-        .sb-lien.actif { background: #3b82f6; color: #fff; }
-
-        .sb-pied { border-top: 1px solid rgba(255,255,255,.07); padding: 14px 12px; }
-        .sb-user { display: flex; align-items: center; gap: 10px; padding: 6px 12px 12px; }
-        .sb-avatar {
-            width: 36px; height: 36px; border-radius: 50%; background: #334155; color: #fff;
-            display: flex; align-items: center; justify-content: center;
-            font-weight: 600; font-size: .85rem; flex-shrink: 0;
-        }
-        .sb-nom { color: #fff; font-size: .9rem; line-height: 1.2; }
-        .sb-role { font-size: .75rem; color: #6b7489; text-transform: capitalize; }
-
-        /* ---- Contenu ---- */
-        .contenu { margin-left: 250px; padding: 28px 32px; min-height: 100vh; }
-        .contenu.sans-menu { margin-left: 0; }
-        .barre-mobile { display: none; }
-
-        /* ---- Petit écran : la sidebar se cache, un bouton l'ouvre ---- */
-        @media (max-width: 991px) {
-            .sidebar { transform: translateX(-100%); }
-            .sidebar.ouverte { transform: translateX(0); }
-            .contenu { margin-left: 0; padding: 20px 16px; }
-            .barre-mobile {
-                display: flex; align-items: center; gap: 12px;
-                background: #1e2532; color: #fff; padding: 10px 16px;
-            }
-            .barre-mobile button { background: none; border: 0; color: #fff; padding: 4px; }
-        }
-    </style>
+    <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
 

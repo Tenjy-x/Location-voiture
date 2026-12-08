@@ -33,7 +33,7 @@
                     <?php elseif ($r['statut'] === 'confirmee' && $aCommence): ?>
                         <!-- Retour du véhicule : saisie du kilométrage -->
                         <form method="POST" action="/reservations/<?= $r['id_reservation'] ?>/terminer" class="form-inline">
-                            <input type="number" name="km_retour" class="form-control form-control-sm mr-1" placeholder="Km au retour" required style="width:120px">
+                            <input type="number" name="km_retour" class="form-control form-control-sm mr-1 champ-km" placeholder="Km au retour" required>
                             <button class="btn btn-sm btn-success">Rendre</button>
                         </form>
                     <?php endif; ?>

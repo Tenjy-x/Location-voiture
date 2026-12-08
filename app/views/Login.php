@@ -4,9 +4,10 @@
     <meta charset="utf-8">
     <title>Connexion - Gestion de flotte</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/css/style.css">
 </head>
 <body class="bg-light">
-<div class="container d-flex justify-content-center align-items-center" style="min-height: 100vh;">
+<div class="container d-flex justify-content-center align-items-center page-centree">
     <div class="col-md-5">
         <div class="bg-white p-5 rounded shadow">
             <h3 class="text-center mb-4">Connexion</h3>
