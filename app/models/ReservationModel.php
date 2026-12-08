@@ -22,7 +22,7 @@ class ReservationModel {
         $st = $this->db->prepare("SELECT $this->colonnes
                                   FROM reservation_voiture r
                                   JOIN statut_reservation s ON s.id_statut = r.id_statut
-                                  WHERE r.id_vehicule = ? AND s.code <> 'annulee'
+                                  WHERE r.id_vehicule = ? AND s.code NOT IN ('annulee','refusee')
                                   AND r.date_debut < ? AND r.date_fin > ?
                                   ORDER BY r.date_debut");
         $st->execute([$idVehicule, $fin, $debut]);
@@ -51,11 +51,20 @@ class ReservationModel {
     // $data = [id_vehicule, id_utilisateur, date_debut, date_fin, motif]
     public function createReservation($data) {
         $st = $this->db->prepare("INSERT INTO reservation_voiture (id_vehicule, id_utilisateur, date_debut, date_fin, motif, id_statut)
-                                  VALUES (?, ?, ?, ?, ?, (SELECT id_statut FROM statut_reservation WHERE code = 'confirmee'))");
+                                  VALUES (?, ?, ?, ?, ?, (SELECT id_statut FROM statut_reservation WHERE code = 'en_attente'))");
         $st->execute($data);
-        $this->ajouterHistorique($this->db->lastInsertId(), 'confirmee');
+        $this->ajouterHistorique($this->db->lastInsertId(), 'en_attente');
     }
     
+
+    public function valider($id) {
+        $this->changerStatut($id , 'confirmee');
+    }
+
+    public function refuser($id) {
+        $this->changerStatut($id , 'refusee');
+    }
+
     public function annuler($id) {
         $this->changerStatut($id, 'annulee');
     }
@@ -108,7 +117,7 @@ class ReservationModel {
                                   FROM reservation_voiture r
                                   JOIN statut_reservation s ON s.id_statut = r.id_statut
                                   JOIN utilisateur u ON u.id_utilisateur = r.id_utilisateur
-                                  WHERE r.id_vehicule = ? AND s.code = 'confirmee' AND r.date_fin > datetime('now', 'localtime')
+                                  WHERE r.id_vehicule = ? AND s.code IN ('en_attente' , 'confirmee') AND r.date_fin > datetime('now', 'localtime')
                                   ORDER BY r.date_debut");
         $st->execute([$idVehicule]);
         return $st->fetchAll();
@@ -120,7 +129,7 @@ class ReservationModel {
                                   FROM reservation_voiture r
                                   JOIN statut_reservation s ON s.id_statut = r.id_statut
                                   JOIN utilisateur u ON u.id_utilisateur = r.id_utilisateur
-                                  WHERE r.id_vehicule = ? AND (s.code <> 'confirmee' OR r.date_fin <= datetime('now', 'localtime'))
+                                  WHERE r.id_vehicule = ? AND (s.code NOT IN ('en_attente' , 'confirmee') OR r.date_fin <= datetime('now', 'localtime'))
                                   ORDER BY r.date_debut DESC");
         $st->execute([$idVehicule]);
         return $st->fetchAll();
@@ -133,7 +142,7 @@ class ReservationModel {
                                   JOIN statut_reservation s ON s.id_statut = r.id_statut
                                   JOIN vehicule v ON v.id_vehicule = r.id_vehicule
                                   JOIN utilisateur u ON u.id_utilisateur = r.id_utilisateur
-                                  WHERE s.code <> 'annulee' AND r.date_debut < ? AND r.date_fin > ?
+                                  WHERE s.code NOT IN ('annulee', 'refusee') AND r.date_debut < ? AND r.date_fin > ?
                                   ORDER BY r.date_debut");
         $st->execute([$fin, $debut]);
         return $st->fetchAll();
