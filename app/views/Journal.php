@@ -17,7 +17,7 @@ function couleurAction($action) {
     if ($action === 'changement_role') {
         return 'warning';
     }
-    if (strpos($action, 'reactivation') === 0) {
+    if (strpos($action, 'reactivation') === 0 || strpos($action, 'restauration') === 0) {
         return 'success';
     }
     return 'secondary';

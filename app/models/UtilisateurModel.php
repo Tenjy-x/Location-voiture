@@ -38,7 +38,27 @@ class UtilisateurModel {
     }
 
     public function restaurer($id){
-        $st = $this->db->prepare("UPDATE utilisateur SET deleted_at = NULL WHERE id_utilisateur = ?");
+        $st = $this->db->prepare("UPDATE utilisateur SET deleted_at = NULL WHERE id_utilisateur = ? AND deleted_at IS NOT NULL");
+        $st->execute([$id]);
+    }
+
+    public function getUtilisateursSupprimes() {
+        $st = $this->db->prepare("SELECT * FROM utilisateur WHERE deleted_at IS NOT NULL ORDER BY deleted_at DESC");
+        $st->execute();
+        return $st->fetchAll();
+    }
+
+    // Un utilisateur lié à des réservations ou à l'historique ne peut pas être effacé
+    public function aDesDonneesLiees($id) {
+        $st = $this->db->prepare("SELECT
+            (SELECT COUNT(*) FROM reservation_voiture WHERE id_utilisateur = ?) +
+            (SELECT COUNT(*) FROM historique_statut WHERE id_utilisateur = ?) AS total");
+        $st->execute([$id, $id]);
+        return (int) $st->fetch()['total'] > 0;
+    }
+
+    public function supprimerDefinitivement($id) {
+        $st = $this->db->prepare("DELETE FROM utilisateur WHERE id_utilisateur = ? AND deleted_at IS NOT NULL");
         $st->execute([$id]);
     }
 

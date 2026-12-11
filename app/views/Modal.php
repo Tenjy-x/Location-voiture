@@ -20,6 +20,7 @@ function icone($nom) {
         'menu'         => '<line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>',
         'tableau'      => '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>',
         'journal'      => '<path d="M4 4h16v16H4z"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="13" y2="16"/>',
+        'corbeille'    => '<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>',
     ];
     return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' . $traits[$nom] . '</svg>';
 }
@@ -68,6 +69,7 @@ function lien($url, $texte, $icone, $actif) {
                 <div class="sb-titre">Gestion</div>
                 <?= lien('/reservations', 'Toutes les réservations', 'liste', $chemin === '/reservations') ?>
                 <?= lien('/admin/utilisateurs', 'Utilisateurs', 'utilisateurs', strpos($chemin, '/admin/utilisateurs') === 0) ?>
+                <?= lien('/corbeille', 'Corbeille', 'corbeille', $chemin === '/corbeille') ?>
                 <?php if ($role === 'admin'): ?>
                     <?= lien('/admin/journal', 'Journal', 'journal', strpos($chemin, '/admin/journal') === 0) ?>
                 <?php endif; ?>

@@ -2,6 +2,7 @@
 
 use app\controllers\AdminController;
 use app\controllers\CalendrierController;
+use app\controllers\CorbeilleController;
 use app\controllers\JournalController;
 use app\controllers\LoginController;
 use app\controllers\MotDePasseController;
@@ -90,6 +91,13 @@ $router->group('', function (Router $router) use ($app) {
 	$router->post('/admin/utilisateurs/@id:[0-9]+/desactiver', [AdminController::class, 'desactiver']);
 	$router->post('/admin/utilisateurs/@id:[0-9]+/reactiver', [AdminController::class, 'reactiver']);
 	$router->get('/admin/journal', [JournalController::class, 'afficher']);
+
+	// Corbeille
+	$router->get('/corbeille', [CorbeilleController::class, 'afficher']);
+	$router->post('/corbeille/vehicules/@id:[0-9]+/restaurer', [CorbeilleController::class, 'restaurerVehicule']);
+	$router->post('/corbeille/vehicules/@id:[0-9]+/supprimer', [CorbeilleController::class, 'supprimerVehicule']);
+	$router->post('/corbeille/utilisateurs/@id:[0-9]+/restaurer', [CorbeilleController::class, 'restaurerUtilisateur']);
+	$router->post('/corbeille/utilisateurs/@id:[0-9]+/supprimer', [CorbeilleController::class, 'supprimerUtilisateur']);
 
 }, [SecurityHeadersMiddleware::class]);
 

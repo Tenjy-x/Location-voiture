@@ -19,7 +19,7 @@ foreach ($reservations as $r) {
                 <tr>
                     <th>Statut</th>
                     <td>
-                        <?php if ($u['est_actif']): ?>
+                        <?php if (empty($u['deleted_at'])): ?>
                             <span class="badge badge-success">Actif</span>
                         <?php else: ?>
                             <span class="badge badge-secondary">Inactif</span>
