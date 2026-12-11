@@ -1,5 +1,4 @@
 <?php
-// Petits calculs pour le résumé
 $nbTotal = count($reservations);
 $nbParStatut = [];
 foreach ($reservations as $r) {
@@ -9,7 +8,6 @@ foreach ($reservations as $r) {
 <h2><?= htmlspecialchars($u['prenom'] . ' ' . $u['nom']) ?></h2>
 
 <div class="row">
-    <!-- Informations -->
     <div class="col-md-5 mb-4">
         <div class="bg-white p-4 rounded shadow-sm">
             <h5 class="mb-3">Informations</h5>
@@ -33,7 +31,6 @@ foreach ($reservations as $r) {
         </div>
     </div>
 
-    <!-- Résumé des réservations -->
     <div class="col-md-7 mb-4">
         <div class="bg-white p-4 rounded shadow-sm">
             <h5 class="mb-3">Réservations : <?= $nbTotal ?></h5>

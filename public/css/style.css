@@ -1,8 +1,6 @@
-/* Feuille de style de l'application (chargée par Modal.php, Login.php et Inscription.php) */
-
 body { background: #f4f6f9; }
 
-/* ---- Sidebar ---- */
+/* Sidebar */
 .sidebar {
     position: fixed; top: 0; left: 0; bottom: 0; width: 250px;
     background: #1e2532; color: #aab3c5;
@@ -42,12 +40,12 @@ body { background: #f4f6f9; }
 .sb-nom { color: #fff; font-size: .9rem; line-height: 1.2; }
 .sb-role { font-size: .75rem; color: #6b7489; text-transform: capitalize; }
 
-/* ---- Contenu ---- */
+/* Contenu */
 .contenu { margin-left: 250px; padding: 28px 32px; min-height: 100vh; }
 .contenu.sans-menu { margin-left: 0; }
 .barre-mobile { display: none; }
 
-/* ---- Petit écran : la sidebar se cache, un bouton l'ouvre ---- */
+/* Petit écran : sidebar cachée */
 @media (max-width: 991px) {
     .sidebar { transform: translateX(-100%); }
     .sidebar.ouverte { transform: translateX(0); }
@@ -59,18 +57,18 @@ body { background: #f4f6f9; }
     .barre-mobile button { background: none; border: 0; color: #fff; padding: 4px; }
 }
 
-/* ---- Pages de connexion et d'inscription : formulaire centré ---- */
+/* Connexion et inscription */
 .page-centree { min-height: 100vh; }
 
-/* ---- Œil du mot de passe (inscription) : l'œil barré est caché au départ ---- */
+/* Œil du mot de passe */
 #oeilFerme { display: none; }
 
-/* ---- Champ « km au retour » (mes réservations, toutes les réservations) ---- */
+/* Champ km au retour */
 .champ-km { width: 120px; }
 
-/* ---- Calendrier ---- */
+/* Calendrier */
 .calendrier { table-layout: fixed; }
 .calendrier td { height: 110px; vertical-align: top; }
 
-/* ---- Formulaire de réservation : liste des véhicules à cocher ---- */
+/* Liste des véhicules à cocher */
 .liste-vehicules { max-height: 320px; overflow-y: auto; }

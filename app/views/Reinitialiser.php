@@ -1,5 +1,5 @@
 <?php
-// $etat : 'formulaire' (jeton valide), 'invalide' (jeton inconnu ou expiré) ou 'termine' (mot de passe changé)
+// $etat : 'formulaire', 'invalide' ou 'termine'
 function erreurMdp($erreurs, $champ) {
     return isset($erreurs[$champ]) ? '<small class="text-danger">' . htmlspecialchars($erreurs[$champ]) . '</small>' : '';
 }
@@ -33,7 +33,6 @@ function erreurMdp($erreurs, $champ) {
 
             <?php else: ?>
                 <form action="/reinitialiser" method="POST">
-                    <!-- Le jeton repart avec le formulaire : le serveur le revérifie -->
                     <input type="hidden" name="jeton" value="<?= htmlspecialchars($jeton) ?>">
                     <div class="form-group">
                         <label for="nouveau">Nouveau mot de passe</label>

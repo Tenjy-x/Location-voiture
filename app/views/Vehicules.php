@@ -1,5 +1,5 @@
 <?php
-// Lien qui garde les filtres actuels et change seulement certains paramètres
+// Lien qui garde les filtres actuels
 function lienVehicules($filtres, $changements) {
     return '/vehicules?' . http_build_query(array_merge($filtres, $changements));
 }
@@ -17,7 +17,6 @@ function enteteTri($titre, $colonne, $filtres) {
     <?php endif; ?>
 </div>
 
-<!-- Filtres (en GET pour garder les filtres dans l'URL) -->
 <form method="GET" action="/vehicules" class="form-inline mb-3 bg-white p-3 rounded shadow-sm">
     <input type="text" name="recherche" class="form-control mr-2" placeholder="Rechercher..." value="<?= htmlspecialchars($filtres['recherche']) ?>">
 
@@ -83,7 +82,6 @@ function enteteTri($titre, $colonne, $filtres) {
         </tbody>
     </table>
 
-    <!-- Pagination -->
     <nav>
         <ul class="pagination justify-content-center">
             <li class="page-item <?= $pageActu <= 1 ? 'disabled' : '' ?>">

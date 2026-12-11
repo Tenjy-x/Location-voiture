@@ -23,7 +23,6 @@
                 <td><?= htmlspecialchars($r['motif']) ?></td>
                 <td class="text-right"><b><?= Tarif::formater($r['total']) ?></b></td>
                 <td>
-                    <!-- libellé et couleur viennent de la table statut_reservation -->
                     <span class="badge badge-<?= htmlspecialchars($r['statut_couleur']) ?>"><?= htmlspecialchars($r['statut_libelle']) ?></span>
                     <?php if ($r['statut'] === 'confirmee' && $aCommence): ?><span class="badge badge-primary">En cours</span><?php endif; ?>
                 </td>

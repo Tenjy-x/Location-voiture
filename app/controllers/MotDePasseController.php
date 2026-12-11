@@ -78,6 +78,7 @@ class MotDePasseController {
 
         $userModel = new UtilisateurModel(Flight::db());
         $userModel->updateMotDePasse([password_hash($nouveau, PASSWORD_DEFAULT), $demande['id_utilisateur']]);
+        $reinitialisationModel->invaliderPourUtilisateur($demande['id_utilisateur']);
 
         Flight::render('Reinitialiser', ['etat' => 'termine']);
     }

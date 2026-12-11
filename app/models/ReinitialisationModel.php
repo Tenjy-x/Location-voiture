@@ -25,11 +25,19 @@ class ReinitialisationModel {
         return $jeton;
     }
 
-    // Renvoie la demande si le jeton existe et n'est pas expiré
+    // Renvoie la demande si le jeton existe, n'est pas expiré et n'a pas encore servi
     public function trouverValide($jeton) {
         $st = $this->db->prepare("SELECT * FROM reinitialisation_mdp
-                                  WHERE jeton_hash = ? AND date_expiration > datetime('now', 'localtime')");
+                                  WHERE jeton_hash = ? AND date_expiration > datetime('now', 'localtime')
+                                  AND date_utilisation IS NULL");
         $st->execute([self::empreinte($jeton)]);
         return $st->fetch();
+    }
+
+    // Après usage, tous les jetons encore ouverts de l'utilisateur ne marchent plus
+    public function invaliderPourUtilisateur($idUtilisateur) {
+        $st = $this->db->prepare("UPDATE reinitialisation_mdp SET date_utilisation = datetime('now', 'localtime')
+                                  WHERE id_utilisateur = ? AND date_utilisation IS NULL");
+        $st->execute([$idUtilisateur]);
     }
 }
