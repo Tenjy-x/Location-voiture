@@ -5,10 +5,8 @@ use app\models\JetonModel;
 use app\models\UtilisateurModel;
 use Flight;
 
-/*
- * Le JWT est gardé dans un cookie "jeton" et aussi enregistré dans la table jeton.
- * À la déconnexion on le marque "révoqué" en base : il ne marche plus.
- */
+// Le JWT est dans un cookie et dans la table jeton.
+// À la déconnexion on le révoque en base, il ne marche plus.
 class Auth {
 
     public static function connecter($user) {
@@ -29,7 +27,7 @@ class Auth {
         $jetonModel = new JetonModel(Flight::db());
 
         if ($donnees === null || !$jetonModel->estValide($jwt)) {
-            return null; // pas de jeton, jeton faux, expiré ou déconnecté
+            return null;
         }
         $userModel = new UtilisateurModel(Flight::db());
         return $userModel->findById($donnees['id']); // le rôle vient de la base
@@ -41,8 +39,7 @@ class Auth {
         setcookie('jeton', '', time() - 3600, '/');
     }
 
-    // Bloque la page si pas connecté (-> /login) ou mauvais rôle (-> 403)
-    // Exemple : Auth::exiger(['gestionnaire', 'admin']);
+    // Pas connecté : /login. Mauvais rôle : 403.
     public static function exiger($roles = []) {
         $user = self::utilisateur();
         if (!$user) {

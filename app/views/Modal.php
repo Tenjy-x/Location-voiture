@@ -1,5 +1,5 @@
 <?php
-// Gabarit commun : barre latérale (sidebar) + message + la page demandée ($page)
+// Gabarit commun : sidebar + messages + la page $page
 use app\utils\Auth;
 
 $utilisateur = Auth::utilisateur();
@@ -7,7 +7,7 @@ $msg = $_GET['msg'] ?? null;
 $erreur = $_GET['erreur'] ?? null;
 $chemin = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 
-// Icônes au trait (SVG), sans bibliothèque externe
+// Icônes SVG, sans bibliothèque
 function icone($nom) {
     $traits = [
         'calendrier'   => '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
@@ -23,7 +23,6 @@ function icone($nom) {
     return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' . $traits[$nom] . '</svg>';
 }
 
-// Un lien de la sidebar ; $actif = vrai si c'est la page courante
 function lien($url, $texte, $icone, $actif) {
     return '<a href="' . $url . '" class="sb-lien' . ($actif ? ' actif' : '') . '">' . icone($icone) . '<span>' . $texte . '</span></a>';
 }

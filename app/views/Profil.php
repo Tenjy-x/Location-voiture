@@ -1,5 +1,4 @@
 <?php
-// Affiche le message d'erreur d'un champ
 function erreurProfil($erreurs, $champ) {
     return isset($erreurs[$champ]) ? '<small class="text-danger">' . htmlspecialchars($erreurs[$champ]) . '</small>' : '';
 }
@@ -7,7 +6,6 @@ function erreurProfil($erreurs, $champ) {
 <h2>Mon profil</h2>
 
 <div class="row">
-    <!-- Informations personnelles -->
     <div class="col-md-6 mb-4">
         <form method="POST" action="/profil" class="bg-white p-4 rounded shadow-sm">
             <h5 class="mb-3">Mes informations</h5>
@@ -28,7 +26,7 @@ function erreurProfil($erreurs, $champ) {
             </div>
             <div class="form-group">
                 <label>Rôle</label>
-                <!-- Affiché seulement : pas de champ "name", donc jamais envoyé -->
+                <!-- Pas de name : le rôle n'est jamais envoyé -->
                 <input type="text" class="form-control" value="<?= htmlspecialchars($user['role']) ?>" disabled>
                 <small class="text-muted">Seul un administrateur peut changer le rôle.</small>
             </div>
@@ -36,7 +34,6 @@ function erreurProfil($erreurs, $champ) {
         </form>
     </div>
 
-    <!-- Mot de passe -->
     <div class="col-md-6 mb-4">
         <form method="POST" action="/profil/mot-de-passe" class="bg-white p-4 rounded shadow-sm">
             <h5 class="mb-3">Changer le mot de passe</h5>

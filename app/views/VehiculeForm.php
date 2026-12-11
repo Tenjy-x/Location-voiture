@@ -1,6 +1,5 @@
 <?php
 $action = $vehicule ? '/vehicules/' . $vehicule['id_vehicule'] . '/modifier' : '/vehicules/ajouter';
-// Petite fonction pour afficher l'erreur d'un champ
 function erreur($erreurs, $champ) {
     return isset($erreurs[$champ]) ? '<small class="text-danger">' . htmlspecialchars($erreurs[$champ]) . '</small>' : '';
 }

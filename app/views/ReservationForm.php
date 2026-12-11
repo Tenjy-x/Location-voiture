@@ -8,7 +8,6 @@ function erreurChamp($erreurs, $champ) {
 <h2>Nouvelle réservation</h2>
 
 <?php if (!empty($conflits)): ?>
-    <!-- Conflit détecté par le serveur -->
     <div class="alert alert-danger">
         <b>Conflit : certains véhicules sont déjà réservés sur ce créneau.</b>
         <ul class="mb-0">
@@ -40,7 +39,6 @@ function erreurChamp($erreurs, $champ) {
         <?= erreurChamp($erreurs, 'motif') ?>
     </div>
 
-    <!-- Les lignes de la réservation : un véhicule par case cochée -->
     <label>Véhicules <small class="text-muted">(un ou plusieurs)</small></label>
     <?= erreurChamp($erreurs, 'vehicules') ?>
     <div class="liste-vehicules border rounded mb-3">
@@ -67,7 +65,7 @@ function erreurChamp($erreurs, $champ) {
         </table>
     </div>
 
-    <!-- Total estimé : calculé dans le navigateur pour information. Le vrai total est calculé par le serveur. -->
+    <!-- Juste une estimation : le vrai total est calculé par le serveur -->
     <div class="alert alert-light border d-flex justify-content-between align-items-center">
         <span><span id="nb-vehicules">0</span> véhicule(s) × <span id="nb-jours">0</span> jour(s)</span>
         <span>Total estimé : <b id="total-estime">0 Ar</b></span>
@@ -78,7 +76,7 @@ function erreurChamp($erreurs, $champ) {
 </form>
 
 <script>
-    // Même calcul que Tarif::nombreJours() : nombre de jours entamés (au moins 1)
+    // Même calcul que Tarif::nombreJours()
     function nombreJours() {
         var debut = new Date(document.getElementById('date_debut').value);
         var fin = new Date(document.getElementById('date_fin').value);

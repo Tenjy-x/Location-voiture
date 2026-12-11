@@ -10,7 +10,6 @@ $libelleMois = $nomsMois[substr($mois, 5, 2)] . ' ' . substr($mois, 0, 4);
     <a class="btn btn-outline-secondary" href="/tableau-de-bord?mois=<?= $moisSuiv ?>">Mois suivant ›</a>
 </div>
 
-<!-- Indicateurs (chacun daté) -->
 <div class="row">
     <div class="col-6 col-md-4 mb-3">
         <div class="card border-info h-100 shadow-sm">
@@ -71,7 +70,7 @@ $libelleMois = $nomsMois[substr($mois, 5, 2)] . ' ' . substr($mois, 0, 4);
 </div>
 
 <?php if ($estGestion): ?>
-    <!-- Alertes : véhicules non rendus après la date de fin -->
+    <!-- Véhicules pas rendus à temps -->
     <div class="card mb-4 shadow-sm">
         <div class="card-header <?= empty($retards) ? 'bg-white' : 'bg-danger text-white' ?>">
             <b>Alertes — réservations en retard</b>
@@ -117,7 +116,6 @@ $libelleMois = $nomsMois[substr($mois, 5, 2)] . ' ' . substr($mois, 0, 4);
     </div>
 <?php endif; ?>
 
-<!-- Graphique : barres CSS, sans librairie -->
 <div class="card mb-4 shadow-sm">
     <div class="card-body">
         <h5 class="card-title mb-1">Réservations démarrant chaque jour — <?= $libelleMois ?></h5>
@@ -136,7 +134,6 @@ $libelleMois = $nomsMois[substr($mois, 5, 2)] . ' ' . substr($mois, 0, 4);
     </div>
 </div>
 
-<!-- Raccourcis selon le rôle -->
 <div class="card shadow-sm">
     <div class="card-body">
         <h5 class="card-title">Actions rapides</h5>

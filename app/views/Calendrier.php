@@ -13,7 +13,6 @@
     <tbody>
     <tr>
         <?php
-        // cases vides avant le 1er du mois
         for ($i = 0; $i < $decalage; $i++) echo '<td class="bg-light"></td>';
         $colonne = $decalage;
 
@@ -37,7 +36,6 @@
                 <?php endforeach; ?>
             </td>
         <?php endforeach;
-        // cases vides après le dernier jour
         for ($i = $colonne; $i < 7; $i++) echo '<td class="bg-light"></td>';
         ?>
     </tr>

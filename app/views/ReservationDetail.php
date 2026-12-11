@@ -37,7 +37,6 @@ $retour = '/reservations/' . $r['id_reservation'];
 </div>
 
 <div class="row">
-    <!-- En-tête de la "commande" -->
     <div class="col-md-4 mb-4">
         <div class="card shadow-sm">
             <div class="card-header">Informations</div>
@@ -64,7 +63,6 @@ $retour = '/reservations/' . $r['id_reservation'];
         </div>
     </div>
 
-    <!-- Les lignes de la "commande" + le total -->
     <div class="col-md-8 mb-4">
         <div class="card shadow-sm">
             <div class="card-header">Véhicules réservés</div>
@@ -127,7 +125,6 @@ $retour = '/reservations/' . $r['id_reservation'];
         </div>
 
         <?php if ($modifiable): ?>
-            <!-- Ajouter une ligne : le total sera recalculé par le serveur -->
             <form method="POST" action="/reservations/<?= $r['id_reservation'] ?>/vehicules" class="card card-body shadow-sm mt-3">
                 <label class="mb-2">Ajouter un véhicule à cette réservation</label>
                 <div class="form-row">

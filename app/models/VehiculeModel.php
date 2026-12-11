@@ -4,22 +4,20 @@ namespace app\models;
 class VehiculeModel {
     private $db;
 
-    // Un véhicule est "occupé" s'il est dans une réservation confirmée en ce moment
-    // et qu'il n'a pas encore été rendu (km_retour vide).
+    // Occupé = réservé en ce moment et pas encore rendu
     const OCCUPE = "EXISTS (SELECT 1 FROM ligne_reservation l
                             JOIN reservation_voiture r ON r.id_reservation = l.id_reservation
                             JOIN statut_reservation s ON s.id_statut = r.id_statut
                             WHERE l.id_vehicule = v.id_vehicule AND s.code = 'confirmee' AND l.km_retour IS NULL
                             AND r.date_debut <= datetime('now', 'localtime') AND r.date_fin > datetime('now', 'localtime'))";
 
-    // Colonnes autorisées pour le tri (on ne met jamais directement ce que l'utilisateur envoie dans le SQL)
+    // On ne trie que sur ces colonnes, jamais sur ce que l'utilisateur envoie
     private $colonnesTri = ['immatriculation', 'marque', 'modele', 'nom_type', 'nb_places', 'kilometrage'];
 
     public function __construct($db) {
         $this->db = $db;
     }
 
-    // Construit le WHERE selon les filtres (type, disponibilité, recherche)
     private function construireFiltre($filtres, &$params) {
         $where = "WHERE v.deleted_at IS NULL";
 
@@ -65,7 +63,6 @@ class VehiculeModel {
         return (int) $st->fetch()['total'];
     }
 
-    // Liste filtrée, triée et paginée (tout est fait en SQL)
     public function getVehicules($filtres, $page, $parPage) {
         $params = [];
         $where = $this->construireFiltre($filtres, $params);
@@ -93,7 +90,6 @@ class VehiculeModel {
         return $st->fetch();
     }
 
-    // Véhicules qu'on peut réserver (pour la liste déroulante)
     public function getVehiculesDisponibles() {
         $st = $this->db->prepare("SELECT v.*, t.nom_type,t.prix_jour FROM vehicule v
         JOIN type_vehicule t ON t.id_type = v.id_type
@@ -121,8 +117,6 @@ class VehiculeModel {
         return $st->fetch()['total'] > 0;
     }
 
-    // ---- Suppression ----
-
     public function desactiver($id) {
         $st = $this->db->prepare("UPDATE vehicule SET deleted_at = datetime('now', 'localtime') WHERE id_vehicule = ?");
         $st->execute([$id]);
@@ -135,7 +129,6 @@ class VehiculeModel {
     }
 
     public function aReservationsAVenir($id) {
-        // Réservations en attente ou confirmées, pas encore finies, qui contiennent ce véhicule
         $st = $this->db->prepare("SELECT COUNT(*) AS total FROM ligne_reservation l
                                   JOIN reservation_voiture r ON r.id_reservation = l.id_reservation
                                   JOIN statut_reservation s ON s.id_statut = r.id_statut
@@ -149,8 +142,6 @@ class VehiculeModel {
         $st = $this->db->prepare("DELETE FROM vehicule WHERE id_vehicule = ?");
         $st->execute([$id]);
     }
-
-    // ---- Kilométrage ----
 
     public function updateKilometrage($id, $km) {
         $st = $this->db->prepare("UPDATE vehicule SET kilometrage = ? WHERE id_vehicule = ?");

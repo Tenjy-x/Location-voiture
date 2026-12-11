@@ -8,7 +8,7 @@ use Flight;
 
 class AdminController {
 
-    // Liste : admin (avec les actions) et gestionnaire (lecture seule)
+    // Le gestionnaire voit la liste sans les boutons
     public function utilisateurs() {
         Auth::exiger(['gestionnaire', 'admin']);
         $userModel = new UtilisateurModel(Flight::db());
@@ -19,7 +19,6 @@ class AdminController {
         ]);
     }
 
-    // Détail d'un utilisateur (lecture seule) : admin et gestionnaire
     public function detail($id) {
         Auth::exiger(['gestionnaire', 'admin']);
         $userModel = new UtilisateurModel(Flight::db());
