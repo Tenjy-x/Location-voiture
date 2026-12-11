@@ -106,7 +106,7 @@ un utilisateur ne peut pas voir d'autres commandes a part ses commandes
 
 ---
 
-## Étape 4 : Formulaires complets
+## Étape 4 : Foyrmulaires complets
 
 - [x] Message d'erreur affiché près du champ concerné
 - [x] Saisie conservée après une erreur
@@ -151,6 +151,12 @@ un utilisateur ne peut pas voir d'autres commandes a part ses commandes
 
 ```sql
 
+SELECT date(r.date_debut) AS jour, COUNT(*) AS total
+FROM reservation_voiture r
+JOIN statut_reservation s ON s.id_statut = r.id_statut
+WHERE s.code <> 'annulee' AND r.date_debut < :fin AND r.date_fin > :debut
+GROUP BY date(r.date_debut)
+ORDER BY jour;
 ```
 
 ---
