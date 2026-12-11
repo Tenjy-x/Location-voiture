@@ -173,7 +173,6 @@ CREATE TABLE verification_email(
 
 
 -- Journal des actions sensibles (AuditLog)
--- Aucune donnée sensible (mot de passe, jeton) ne doit être écrite ici.
 CREATE TABLE audit_log (
     id_log INTEGER PRIMARY KEY AUTOINCREMENT,
     id_utilisateur INT NULL,             -- auteur de l'action, NULL si inconnu (ex : email inexistant)
