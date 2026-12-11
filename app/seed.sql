@@ -42,15 +42,33 @@ INSERT INTO statut_reservation (code, libelle, couleur, est_final, ordre) VALUES
 ('annulee',    'Annulée',    'danger',  1, 4),
 ('refusee', 'Refusée' , 'danger' , 1 , 5);
 
--- 6. Réservations de test
--- Les dates s'écrivent simplement 'AAAA-MM-JJ HH:MM:SS'
-INSERT INTO reservation_voiture (id_vehicule, id_utilisateur, date_debut, date_fin, motif, id_statut, km_depart, km_retour) VALUES
-(1, 3, '2026-12-01 08:00:00', '2026-12-01 17:00:00', 'Visite client', (SELECT id_statut FROM statut_reservation WHERE code = 'terminee'), 11800, 12000),
-(3, 4, '2026-12-03 09:00:00', '2026-12-03 12:00:00', 'Réunion', (SELECT id_statut FROM statut_reservation WHERE code = 'annulee'), NULL, NULL),
-(1, 3, '2026-12-15 08:00:00', '2026-12-15 12:00:00', 'Rendez-vous banque', (SELECT id_statut FROM statut_reservation WHERE code = 'confirmee'), NULL, NULL),
-(1, 4, '2026-12-15 14:00:00', '2026-12-15 18:00:00', 'Formation', (SELECT id_statut FROM statut_reservation WHERE code = 'confirmee'), NULL, NULL),
-(5, 2, '2026-12-17 07:00:00', '2026-12-18 18:00:00', 'Mission terrain', (SELECT id_statut FROM statut_reservation WHERE code = 'confirmee'), NULL, NULL),
-(9, 4, '2026-12-20 06:00:00', '2026-12-20 20:00:00', 'Team building', (SELECT id_statut FROM statut_reservation WHERE code = 'confirmee'), NULL, NULL);
+-- 6. Réservations de test (l'en-tête : qui, quand, pourquoi, statut)
+-- Les dates s'écrivent simplement 'AAAA-MM-JJ HH:MM:SS'. Le total est calculé plus bas.
+INSERT INTO reservation_voiture (id_utilisateur, date_debut, date_fin, motif, id_statut) VALUES
+(3, '2026-12-01 08:00:00', '2026-12-01 17:00:00', 'Visite client',       (SELECT id_statut FROM statut_reservation WHERE code = 'terminee')),
+(4, '2026-12-03 09:00:00', '2026-12-03 12:00:00', 'Réunion',             (SELECT id_statut FROM statut_reservation WHERE code = 'annulee')),
+(3, '2026-12-15 08:00:00', '2026-12-15 12:00:00', 'Rendez-vous banque',  (SELECT id_statut FROM statut_reservation WHERE code = 'confirmee')),
+(4, '2026-12-15 14:00:00', '2026-12-15 18:00:00', 'Formation',           (SELECT id_statut FROM statut_reservation WHERE code = 'confirmee')),
+(2, '2026-12-17 07:00:00', '2026-12-18 18:00:00', 'Mission terrain',     (SELECT id_statut FROM statut_reservation WHERE code = 'confirmee')),
+(4, '2026-12-20 06:00:00', '2026-12-20 20:00:00', 'Team building',       (SELECT id_statut FROM statut_reservation WHERE code = 'confirmee')),
+(3, '2026-12-22 08:00:00', '2026-12-23 17:00:00', 'Séminaire Antsirabe', (SELECT id_statut FROM statut_reservation WHERE code = 'en_attente'));
+
+
+INSERT INTO ligne_reservation (id_reservation, id_vehicule, prix_jour, nb_jours, sous_total, km_depart, km_retour) VALUES
+(1, 1,  50000, 1,  50000, 11800, 12000),   -- Clio, rendue
+(2, 3,  80000, 1,  80000, NULL, NULL),     -- 508 (réservation annulée)
+(3, 1,  50000, 1,  50000, NULL, NULL),     -- Clio le matin
+(4, 1,  50000, 1,  50000, NULL, NULL),     -- Clio l'après-midi
+(5, 5, 120000, 2, 240000, NULL, NULL),     -- Mission terrain : Land Cruiser...
+(5, 7, 100000, 2, 200000, NULL, NULL),     -- ... + Master
+(6, 9, 150000, 1, 150000, NULL, NULL),     -- Team building : Hiace...
+(6, 10, 150000, 1, 150000, NULL, NULL),    -- ... + H1
+(7, 2,  50000, 2, 100000, NULL, NULL),     -- Séminaire : Yaris...
+(7, 3,  80000, 2, 160000, NULL, NULL);     -- ... + 508
+
+-- Total de chaque réservation = somme de ses lignes
+UPDATE reservation_voiture
+SET total = (SELECT COALESCE(SUM(sous_total), 0) FROM ligne_reservation l WHERE l.id_reservation = reservation_voiture.id_reservation);
 
 -- Historique : le statut de départ de chaque réservation de test
 INSERT INTO historique_statut (id_reservation, id_statut, date_changement)

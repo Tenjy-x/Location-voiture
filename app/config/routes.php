@@ -54,7 +54,10 @@ $router->group('', function (Router $router) use ($app) {
 	$router->get('/mes-reservations', [ReservationController::class, 'mesReservations']);
 	$router->get('/reservations', [ReservationController::class, 'toutesReservations']);
 	$router->post('/reservations/@id:[0-9]+/annuler', [ReservationController::class, 'annuler']);
-	$router->post('/reservations/@id:[0-9]+/terminer', [ReservationController::class, 'terminer']);
+	$router->get('/reservations/@id:[0-9]+', [ReservationController::class, 'detail']);
+	$router->post('/reservations/@id:[0-9]+/vehicules', [ReservationController::class, 'ajouterVehicule']);
+	$router->post('/reservations/@id:[0-9]+/lignes/@ligne:[0-9]+/retirer', [ReservationController::class, 'retirerVehicule']);
+	$router->post('/reservations/@id:[0-9]+/lignes/@ligne:[0-9]+/rendre', [ReservationController::class, 'rendreVehicule']);
 	$router->post('/reservations/@id:[0-9]+/valider', [ReservationController::class , 'valider']);
 	$router->post('/reservations/@id:[0-9]+/refuser', [ReservationController::class , 'refuser']);
 

@@ -1,7 +1,8 @@
 -- Script de création de la base de données : Gestion de flotte (réservation de véhicules)
 -- SGBD : SQLite
 -- Création (depuis la racine du projet) :
---   sqlite3 app/flotte.sqlite < app/Base.sql
+--   sqlite3 app/flotte.sqlite < app/schema.sql
+--   sqlite3 app/flotte.sqlite < app/seed.sql
 
 PRAGMA foreign_keys = ON;
 
@@ -9,6 +10,7 @@ DROP TABLE IF EXISTS tentative_connexion;
 DROP TABLE IF EXISTS jeton;
 DROP TABLE IF EXISTS historique_kilometrage;
 DROP TABLE IF EXISTS historique_statut;
+DROP TABLE IF EXISTS ligne_reservation;
 DROP TABLE IF EXISTS reservation_voiture;
 DROP TABLE IF EXISTS reservation;
 DROP TABLE IF EXISTS statut_reservation;
@@ -73,28 +75,46 @@ CREATE TABLE statut_reservation (
     ordre INTEGER NOT NULL DEFAULT 0
 );
 
--- Table des réservations
+-- Table des réservations = la COMMANDE (l'en-tête)
+-- Une réservation regroupe un ou plusieurs véhicules (voir ligne_reservation),
+-- tous pris sur la même période.
 CREATE TABLE reservation_voiture (
     id_reservation INTEGER PRIMARY KEY AUTOINCREMENT,
-    id_vehicule INT NOT NULL,
     id_utilisateur INT NOT NULL,
     date_debut TIMESTAMP NOT NULL,
     date_fin TIMESTAMP NOT NULL,
     motif VARCHAR(255) NOT NULL,
     id_statut INT NOT NULL,             -- statut ACTUEL (modifié par UPDATE)
-    km_depart INT NULL,
-    km_retour INT NULL,
+    total INTEGER NOT NULL DEFAULT 0,   -- somme des sous-totaux, RECALCULÉE à chaque ajout / retrait de ligne
     date_reservation TIMESTAMP DEFAULT (datetime('now', 'localtime')),
     date_modification TIMESTAMP DEFAULT (datetime('now', 'localtime')),
-    FOREIGN KEY (id_vehicule) REFERENCES vehicule(id_vehicule),
     FOREIGN KEY (id_utilisateur) REFERENCES utilisateur(id_utilisateur),
     FOREIGN KEY (id_statut) REFERENCES statut_reservation(id_statut),
     CHECK (date_fin > date_debut)
 );
 
-CREATE INDEX idx_res_vehicule_dates ON reservation_voiture(id_vehicule, date_debut, date_fin);
+CREATE INDEX idx_res_dates ON reservation_voiture(date_debut, date_fin);
 CREATE INDEX idx_res_utilisateur ON reservation_voiture(id_utilisateur);
 CREATE INDEX idx_res_statut ON reservation_voiture(id_statut);
+
+-- Lignes de la réservation = les LIGNES DE COMMANDE (un véhicule par ligne)
+CREATE TABLE ligne_reservation (
+    id_ligne INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_reservation INT NOT NULL,
+    id_vehicule INT NOT NULL,
+    prix_jour INTEGER NOT NULL,         -- COPIE du prix du type au moment de la réservation
+    nb_jours INTEGER NOT NULL,
+    sous_total INTEGER NOT NULL,        -- prix_jour x nb_jours
+    km_depart INT NULL,                 -- relevés au retour de CE véhicule
+    km_retour INT NULL,
+    FOREIGN KEY (id_reservation) REFERENCES reservation_voiture(id_reservation) ON DELETE CASCADE,
+    FOREIGN KEY (id_vehicule) REFERENCES vehicule(id_vehicule),
+    UNIQUE (id_reservation, id_vehicule),   -- un véhicule une seule fois par réservation
+    CHECK (nb_jours > 0)
+);
+
+CREATE INDEX idx_ligne_vehicule ON ligne_reservation(id_vehicule);
+CREATE INDEX idx_ligne_reservation ON ligne_reservation(id_reservation);
 
 -- Historique des changements de statut (on y fait seulement des INSERT)
 CREATE TABLE historique_statut (

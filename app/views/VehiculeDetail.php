@@ -51,12 +51,13 @@
                 <div class="card-body text-muted">Aucune réservation à venir.</div>
             <?php else: ?>
                 <table class="table table-sm mb-0">
-                    <tr><th>Du</th><th>Au</th><th>Par</th><th>Tarif/jour</th></tr>
+                    <tr><th>Du</th><th>Au</th><th>Par</th><th>Statut</th><th>Tarif/jour</th></tr>
                     <?php foreach ($aVenir as $r): ?>
                         <tr>
                             <td><?= date('d/m/Y H:i', strtotime($r['date_debut'])) ?></td>
                             <td><?= date('d/m/Y H:i', strtotime($r['date_fin'])) ?></td>
                             <td><?= htmlspecialchars($r['prenom'] . ' ' . $r['nom']) ?></td>
+                            <td><span class="badge badge-<?= htmlspecialchars($r['statut_couleur']) ?>"><?= htmlspecialchars($r['statut_libelle']) ?></span></td>
                             <td><?= \app\utils\Tarif::formater($r['prix_jour']) ?></td>
                         </tr>
                     <?php endforeach; ?>

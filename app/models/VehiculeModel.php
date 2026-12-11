@@ -4,6 +4,14 @@ namespace app\models;
 class VehiculeModel {
     private $db;
 
+    // Un véhicule est "occupé" s'il est dans une réservation confirmée en ce moment
+    // et qu'il n'a pas encore été rendu (km_retour vide).
+    const OCCUPE = "EXISTS (SELECT 1 FROM ligne_reservation l
+                            JOIN reservation_voiture r ON r.id_reservation = l.id_reservation
+                            JOIN statut_reservation s ON s.id_statut = r.id_statut
+                            WHERE l.id_vehicule = v.id_vehicule AND s.code = 'confirmee' AND l.km_retour IS NULL
+                            AND r.date_debut <= datetime('now', 'localtime') AND r.date_fin > datetime('now', 'localtime'))";
+
     // Colonnes autorisées pour le tri (on ne met jamais directement ce que l'utilisateur envoie dans le SQL)
     private $colonnesTri = ['immatriculation', 'marque', 'modele', 'nom_type', 'nb_places', 'kilometrage'];
 
@@ -27,21 +35,12 @@ class VehiculeModel {
             $params[] = $filtres['type'];
         }
         
-        // Un véhicule est "occupé" s'il a une réservation confirmée en ce moment
-        $occupe = "EXISTS (SELECT 1 FROM reservation_voiture r JOIN statut_reservation s ON s.id_statut = r.id_statut WHERE r.id_vehicule = v.id_vehicule
-                   AND s.code = 'confirmee' AND r.date_debut <= datetime('now', 'localtime') AND r.date_fin > datetime('now', 'localtime'))";
-                   
         if ($filtres['dispo'] === 'disponible') {
-            $where .= " AND v.statut = 'disponible' AND NOT $occupe";
+            $where .= " AND v.statut = 'disponible' AND NOT " . self::OCCUPE;
         } elseif ($filtres['dispo'] === 'indisponible') {
-            $where .= " AND (v.statut <> 'disponible' OR $occupe)";
-        }
-        if ($filtres['dispo'] === 'disponible') {
-            $where .= " AND v.statut = 'disponible' AND NOT $occupe";
-        }elseif($filtres['dispo'] === 'indisponible'){
-            $where .="AND (v.statut <> 'disponible' OR $occupe)";
-        }elseif($filtres['dispo'] === 'maintenance'){
-            $where .="AND v.statut = 'maintenance'";
+            $where .= " AND (v.statut <> 'disponible' OR " . self::OCCUPE . ")";
+        } elseif ($filtres['dispo'] === 'maintenance') {
+            $where .= " AND v.statut = 'maintenance'";
         }
         return $where;
     }
@@ -76,8 +75,7 @@ class VehiculeModel {
         $decalage = ($page - 1) * $parPage;
 
         $sql = "SELECT v.*, t.nom_type,t.prix_jour,
-                    EXISTS (SELECT 1 FROM reservation_voiture r JOIN statut_reservation s ON s.id_statut = r.id_statut WHERE r.id_vehicule = v.id_vehicule
-                            AND s.code = 'confirmee' AND r.date_debut <= datetime('now', 'localtime') AND r.date_fin > datetime('now', 'localtime')) AS occupe
+                    " . self::OCCUPE . " AS occupe
                 FROM vehicule v
                 JOIN type_vehicule t ON t.id_type = v.id_type
                 $where
@@ -131,16 +129,18 @@ class VehiculeModel {
     }
 
     public function compterReservations($id) {
-        $st = $this->db->prepare("SELECT COUNT(*) AS total FROM reservation_voiture WHERE id_vehicule = ?");
+        $st = $this->db->prepare("SELECT COUNT(*) AS total FROM ligne_reservation WHERE id_vehicule = ?");
         $st->execute([$id]);
         return (int) $st->fetch()['total'];
     }
 
     public function aReservationsAVenir($id) {
-        $st = $this->db->prepare("SELECT COUNT(*) AS total FROM reservation_voiture r
+        // Réservations en attente ou confirmées, pas encore finies, qui contiennent ce véhicule
+        $st = $this->db->prepare("SELECT COUNT(*) AS total FROM ligne_reservation l
+                                  JOIN reservation_voiture r ON r.id_reservation = l.id_reservation
                                   JOIN statut_reservation s ON s.id_statut = r.id_statut
-                                  WHERE r.id_vehicule = ? AND s.code = 'confirmee'
-                                  AND r.date_fin > datetime('now', 'localtime')");
+                                  WHERE l.id_vehicule = ? AND s.code IN ('en_attente', 'confirmee')
+                                  AND l.km_retour IS NULL AND r.date_fin > datetime('now', 'localtime')");
         $st->execute([$id]);
         return (int) $st->fetch()['total'];
     }

@@ -105,13 +105,13 @@ $libelleMois = $nomsMois[substr($mois, 5, 2)] . ' ' . substr($mois, 0, 4);
                                 <td><?= htmlspecialchars($r['prenom'] . ' ' . $r['nom']) ?></td>
                                 <td><?= date('d/m/Y H:i', strtotime($r['date_fin'])) ?></td>
                                 <td><span class="badge badge-danger"><?= $nbJours ?> j</span></td>
-                                <td><a class="btn btn-sm btn-outline-primary" href="/vehicules/<?= (int) $r['id_vehicule'] ?>">Fiche véhicule</a></td>
+                                <td><a class="btn btn-sm btn-outline-primary" href="/reservations/<?= (int) $r['id_reservation'] ?>">Voir la réservation</a></td>
                             </tr>
                         <?php endforeach; ?>
                         </tbody>
                     </table>
                 </div>
-                <p class="text-muted small mt-2 mb-0">Pensez à clôturer ces réservations (bouton « Terminer »).</p>
+                <p class="text-muted small mt-2 mb-0">Pensez à saisir le retour de ces véhicules (bouton « Rendre » dans la réservation).</p>
             <?php endif; ?>
         </div>
     </div>

@@ -71,3 +71,6 @@ body { background: #f4f6f9; }
 /* ---- Calendrier ---- */
 .calendrier { table-layout: fixed; }
 .calendrier td { height: 110px; vertical-align: top; }
+
+/* ---- Formulaire de réservation : liste des véhicules à cocher ---- */
+.liste-vehicules { max-height: 320px; overflow-y: auto; }
