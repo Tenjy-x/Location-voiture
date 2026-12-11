@@ -34,14 +34,14 @@
 
 ## Vue d'ensemble
 
-| #   | Étape                                              | Statut  | Date de fin |
-| --- | -------------------------------------------------- | ------- | ----------- |
-| 1   | Mot de passe oublié                                | À faire | …           |
-| 2   | Vérification de l'adresse e-mail                   | À faire | …           |
-| 3   | Journal des actions sensibles                      | À faire | …           |
-| 4   | Historique des changements de statut des commandes | À faire | …           |
-| 5   | Tests de sécurité de la partie 1                   | À faire | …           |
-| 6   | Jalon de la partie 1                               | À faire | …           |
+| #   | Étape                                              | Statut   | Date de fin |
+| --- | -------------------------------------------------- | -------- | ----------- |
+| 1   | Mot de passe oublié                                | En cours | …           |
+| 2   | Vérification de l'adresse e-mail                   | À faire  | …           |
+| 3   | Journal des actions sensibles                      | À faire  | …           |
+| 4   | Historique des changements de statut des commandes | À faire  | …           |
+| 5   | Tests de sécurité de la partie 1                   | À faire  | …           |
+| 6   | Jalon de la partie 1                               | À faire  | …           |
 
 ---
 
@@ -53,32 +53,32 @@
 | Jeton aléatoire stocké avec une date d'expiration       | [x]  | 2026-12-11 | 3920                                   |
 | Lien de réinitialisation envoyé (envoi réel ou simulé)  | [x]  | 2026-12-11 | 3920                                   |
 | Page de saisie du nouveau mot de passe                  | [x]  | 2026-12-11 | 3920                                   |
-| Jeton à usage unique, invalidé après emploi             | [ ]  | …          | …                                      |
+| Jeton à usage unique, invalidé après emploi             | [x]  | 2026-12-11 | 3920                                   |
 | Message identique que le compte existe ou non           | [ ]  | …          | …                                      |
 | Limite du nombre de demandes par adresse ou par période | [ ]  | …          | …                                      |
 
 **Choix à justifier :**
 
-- Durée de validité du jeton et raison de ce choix : …
-- Jeton stocké en clair ou haché, avec la raison : …
-- Envoi réel d'e-mail ou envoi simulé (fichier de log, outil de test) : …
+- Durée de validité du jeton et raison de ce choix : 30 minutes , si quelqu'un d'autre accède au lien plus tard , il ne peut plus s'en servie et l'utilisateur a le temps de recevoir l'e-mail, même s'il arrive en retard ou tombe dans les spams
+- Jeton stocké en clair ou haché, avec la raison : Jeton hashe,le jeton sert à changer un mot de passe, il est donc aussi sensible qu'un mot de passe
+- Envoi réel d'e-mail ou envoi simulé (fichier de log, outil de test) : Simule , dans log/mails.log
 
 **Explication en 3 lignes : pourquoi le jeton doit expirer et ne servir qu'une fois :**
 
-…
+Le lien permet de changer le mot de passe sans avoir l'ancien, donc c'est un peu comme une clé. Si il marche trop longtemps, quelqu'un d'autre peut le trouver plus tard
 
 ---
 
 ## Étape 2 : Vérification de l'adresse e-mail
 
-| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-|---|---|---|---|
-| Champ de suivi de la vérification (par exemple `email_verified_at`) | [ ] | … | … |
-| Lien de vérification envoyé à l'inscription | [ ] | … | … |
-| Renvoi possible du lien | [ ] | … | … |
-| Accès limité tant que l'adresse n'est pas vérifiée | [ ] | … | … |
-| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [ ] | … | … |
-| Ancienne adresse conservée jusqu'à la confirmation | [ ] | … | … |
+| Fonction                                                            | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| ------------------------------------------------------------------- | ---- | ---- | -------------------------------------- |
+| Champ de suivi de la vérification (par exemple `email_verified_at`) | [ ]  | …    | …                                      |
+| Lien de vérification envoyé à l'inscription                         | [ ]  | …    | …                                      |
+| Renvoi possible du lien                                             | [ ]  | …    | …                                      |
+| Accès limité tant que l'adresse n'est pas vérifiée                  | [ ]  | …    | …                                      |
+| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [ ]  | …    | …                                      |
+| Ancienne adresse conservée jusqu'à la confirmation                  | [ ]  | …    | …                                      |
 
 **Règle retenue pour l'accès avant vérification (fonctions bloquées ou non) et justification :**
 
@@ -108,12 +108,12 @@
 
 ## Étape 4 : Historique des changements de statut des commandes
 
-| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-|---|---|---|---|
-| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [ ] | … | … |
-| Enregistrement automatique à chaque changement de statut | [ ] | … | … |
-| Affichage chronologique dans le détail d'une commande | [ ] | … | … |
-| Transitions de statut autorisées définies et contrôlées côté serveur | [ ] | … | … |
+| Fonction                                                                        | Fait | Date       | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| ------------------------------------------------------------------------------- | ---- | ---------- | -------------------------------------- |
+| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [x]  | 07/12/2026 | 3920                                   |
+| Enregistrement automatique à chaque changement de statut                        | [x]  | 07/12/2026 | 3920                                   |
+| Affichage chronologique dans le détail d'une commande                           | [x]  | 08/12/2026 | 3920                                   |
+| Transitions de statut autorisées définies et contrôlées côté serveur            | [x]  | 09/12/2026 | 3920                                   |
 
 **Transitions autorisées (à compléter) :**
 
