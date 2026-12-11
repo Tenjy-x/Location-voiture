@@ -26,7 +26,7 @@
                 <?php endif; ?>
             </td>
             <td>
-                <?php if ($u['est_actif']): ?>
+                <?php if (empty($u['deleted_at'])): ?>
                     <span class="badge badge-success">Actif</span>
                 <?php else: ?>
                     <span class="badge badge-secondary">Inactif</span>
@@ -36,7 +36,7 @@
             <td class="d-flex">
                 <a href="/admin/utilisateurs/<?= $u['id_utilisateur'] ?>" class="btn btn-sm btn-outline-primary mr-1">Détail</a>
                 <?php if ($estAdmin && $u['id_utilisateur'] != $utilisateur['id_utilisateur']): ?>
-                    <?php if ($u['est_actif']): ?>
+                    <?php if (empty($u['deleted_at'])): ?>
                         <form method="POST" action="/admin/utilisateurs/<?= $u['id_utilisateur'] ?>/desactiver"
                               onsubmit="return confirm('Désactiver cet utilisateur ?')">
                             <button class="btn btn-sm btn-danger">Désactiver</button>

@@ -21,7 +21,7 @@ class VehiculeModel {
 
     // Construit le WHERE selon les filtres (type, disponibilité, recherche)
     private function construireFiltre($filtres, &$params) {
-        $where = "WHERE v.est_actif = TRUE";
+        $where = "WHERE v.deleted_at IS NULL";
 
         if (!empty($filtres['recherche'])) {
             $where .= " AND (v.immatriculation LIKE ? OR v.marque LIKE ? OR v.modele LIKE ?)";
@@ -88,7 +88,7 @@ class VehiculeModel {
 
     public function getVehiculeById($id) {
         $st = $this->db->prepare("SELECT v.*, t.nom_type,t.prix_jour FROM vehicule v JOIN type_vehicule t ON t.id_type = v.id_type
-                                  WHERE v.id_vehicule = ? AND v.est_actif = TRUE");
+                                  WHERE v.id_vehicule = ? AND v.deleted_at IS NULL");
         $st->execute([$id]);
         return $st->fetch();
     }
@@ -124,12 +124,12 @@ class VehiculeModel {
     // ---- Suppression ----
 
     public function desactiver($id) {
-        $st = $this->db->prepare("UPDATE vehicule SET est_actif = FALSE WHERE id_vehicule = ?");
+        $st = $this->db->prepare("UPDATE vehicule SET deleted_at = datetime('now', 'localtime') WHERE id_vehicule = ?");
         $st->execute([$id]);
     }
 
     public function compterReservations($id) {
-        $st = $this->db->prepare("SELECT COUNT(*) AS total FROM ligne_reservation WHERE id_vehicule = ?");
+        $st = $this->db->prepare("UPDATE vehicule SET deleted_at = datetime('now', 'localtime') WHERE id_vehicule = ?");
         $st->execute([$id]);
         return (int) $st->fetch()['total'];
     }

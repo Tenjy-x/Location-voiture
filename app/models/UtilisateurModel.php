@@ -9,13 +9,13 @@ class UtilisateurModel {
     }
 
     public function findByEmail($email) {
-        $st = $this->db->prepare("SELECT * FROM utilisateur WHERE email = ? AND est_actif = TRUE");
+        $st = $this->db->prepare("SELECT * FROM utilisateur WHERE email = ? AND deleted_at IS NULL");
         $st->execute([$email]);
         return $st->fetch();
     }
 
     public function findById($id) {
-        $st = $this->db->prepare("SELECT * FROM utilisateur WHERE id_utilisateur = ? AND est_actif = TRUE");
+        $st = $this->db->prepare("SELECT * FROM utilisateur WHERE id_utilisateur = ? AND deleted_at IS NULL");
         $st->execute([$id]);
         return $st->fetch();
     }
@@ -32,13 +32,18 @@ class UtilisateurModel {
         return $st->fetch();
     }
 
-    public function setActif($id, $actif) {
-        $st = $this->db->prepare("UPDATE utilisateur SET est_actif = ? WHERE id_utilisateur = ?");
-        $st->execute([$actif ? 1 : 0, $id]);
+    public function setActif($id) {
+        $st = $this->db->prepare("UPDATE utilisateur SET deleted_at = datetime('now', 'localtime') WHERE id_utilisateur = ?");
+        $st->execute([$id]);
+    }
+
+    public function restaurer($id){
+        $st = $this->db->prepare("UPDATE utilisateur SET deleted_at = NULL WHERE id_utilisateur = ?");
+        $st->execute([$id]);
     }
 
     public function compterAdminsActifs() {
-        $st = $this->db->prepare("SELECT COUNT(*) AS total FROM utilisateur WHERE role = 'admin' AND est_actif = TRUE");
+        $st = $this->db->prepare("SELECT COUNT(*) AS total FROM utilisateur WHERE role = 'admin' AND deleted_at IS NULL");
         $st->execute();
         return (int) $st->fetch()['total'];
     }

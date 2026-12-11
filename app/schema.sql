@@ -27,7 +27,7 @@ CREATE TABLE utilisateur (
     mot_de_passe VARCHAR(255) NOT NULL,
     role VARCHAR(20) NOT NULL DEFAULT 'employe',   -- 'employe', 'gestionnaire', 'admin'
     date_inscription TIMESTAMP DEFAULT (datetime('now', 'localtime')),
-    est_actif BOOLEAN DEFAULT TRUE
+    deleted_at TIMESTAMP NULL                      
 );
 
 -- Table des jetons JWT (pour pouvoir les invalider à la déconnexion)
@@ -60,7 +60,7 @@ CREATE TABLE vehicule (
     kilometrage INT NOT NULL DEFAULT 0,
     statut VARCHAR(20) NOT NULL DEFAULT 'disponible',   -- 'disponible', 'maintenance'
     date_ajout TIMESTAMP DEFAULT (datetime('now', 'localtime')),
-    est_actif BOOLEAN DEFAULT TRUE,
+    deleted_at TIMESTAMP NULL,
     FOREIGN KEY (id_type) REFERENCES type_vehicule(id_type)
 );
 
@@ -146,4 +146,5 @@ CREATE TABLE tentative_connexion(
 );
 
 CREATE INDEX idx_tentative_email_ip ON tentative_connexion(email, adresse_ip);
+
 
