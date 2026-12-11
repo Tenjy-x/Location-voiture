@@ -73,7 +73,7 @@ Le lien permet de changer le mot de passe sans avoir l'ancien, donc c'est un peu
 
 | Fonction                                                            | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 | ------------------------------------------------------------------- | ---- | ---- | -------------------------------------- |
-| Champ de suivi de la vérification (par exemple `email_verified_at`) | [ ]  | …    | …                                      |
+| Champ de suivi de la vérification (par exemple `email_verified_at`) | [x]  | …    | …                                      |
 | Lien de vérification envoyé à l'inscription                         | [ ]  | …    | …                                      |
 | Renvoi possible du lien                                             | [ ]  | …    | …                                      |
 | Accès limité tant que l'adresse n'est pas vérifiée                  | [ ]  | …    | …                                      |
@@ -117,22 +117,28 @@ Le lien permet de changer le mot de passe sans avoir l'ancien, donc c'est un peu
 
 **Transitions autorisées (à compléter) :**
 
-| Statut de départ | Statuts possibles ensuite | Rôle autorisé |
-|---|---|---|
-| … | … | … |
+| Statut de départ | Statuts possibles ensuite | Rôle autorisé                                                  |
+| ---------------- | ------------------------- | -------------------------------------------------------------- |
+| (creation)       | en attente                | tout sauf visiteur                                             |
+| en attente       | confirmee                 | gestionnaire                                                   |
+| en attente       | refusee                   | gestionnaire                                                   |
+| en attente       | annulee                   | demandeur , gestionnaire , admin                               |
+| confirmee        | annulee                   | demandeur , gestionnaire , admin                               |
+| Confirmee        | terminee                  | demandeur , gestionnaire , admin , quand le vehicule est rendu |
+| terminee         | aucun                     | personne                                                       |
 
 ---
 
 ## Étape 5 : Tests de sécurité de la partie 1
 
-| Test | Résultat attendu | Résultat constaté |
-|---|---|---|
-| Jeton de réinitialisation expiré | Refusé avec un message clair | … |
-| Jeton de réinitialisation déjà utilisé | Refusé | … |
-| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | … |
-| Plusieurs demandes rapprochées | Limite appliquée | … |
-| Accès au journal avec un compte non administrateur | Refus (403) | … |
-| Changement de statut non autorisé par un utilisateur | Refus | … |
+| Test                                                  | Résultat attendu                         | Résultat constaté                                                                                                 |
+| ----------------------------------------------------- | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Jeton de réinitialisation expiré                      | Refusé avec un message clair             | …                                                                                                                 |
+| Jeton de réinitialisation déjà utilisé                | Refusé                                   | Ce lien est invalide ou a expire                                                                                  |
+| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | Si un compte existe avec cette adresse, un lien de reinitialisation vient d'etre envoyé.                          |
+| Plusieurs demandes rapprochées                        | Limite appliquée                         | …                                                                                                                 |
+| Accès au journal avec un compte non administrateur    | Refus (403)                              | …                                                                                                                 |
+| Changement de statut non autorisé par un utilisateur  | Refus                                    | Un employé qui valide ou refuse une demande reçoit une 403. Annuler la réservation d'un autre donne aussi une 403 |
 
 **Autres tests réalisés :** …
 
@@ -140,9 +146,9 @@ Le lien permet de changer le mot de passe sans avoir l'ancien, donc c'est un peu
 
 ## Étape 6 : Jalon de la partie 1
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` à jour (installation, lancement, comptes de démonstration, méthode d'envoi des e-mails)
-- [ ] `schema.sql` et `seed.sql` à jour
+- [x] Dépôt Git propre, avec un historique de commits lisible
+- [x] `README` à jour (installation, lancement, comptes de démonstration, méthode d'envoi des e-mails)
+- [x] `schema.sql` et `seed.sql` à jour
 - [ ] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
 
 **Adresse du dernier commit : …**
@@ -153,9 +159,12 @@ Le lien permet de changer le mot de passe sans avoir l'ancien, donc c'est un peu
 
 Une ligne par usage significatif (génération de code, correction d'erreur, explication, idée de conception).
 
-| Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
-|---|---|---|---|---|
-| … | … | … | … | … |
+| Étape | Outil utilisé | Demande faite (résumée)                                                              | Vérification effectuée                                                                                                            | Modifications apportées au résultat |
+| ----- | ------------- | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| 1     | Claude        | Créer la page de demande de réinitialisation du mot de passe                         | Page ouverte dans le navigateur,                                                                                                  | …                                   |
+| 1     | Claude        | Générer un jeton aléatoire stocké avec une date d'expiration                         |                                                                                                                                   |                                     |
+| 1     | Claude        | Envoi du lien de reinitialisation                                                    | Lecture de app/log/mail                                                                                                           |                                     |
+| 1     | Claude        | créer la page de saisie du nouveau mot de passe, puis rendre le jeton à usage unique | lien valide, faux jeton, confirmation différente, lien expiré, lien réutilisé, connexion avec l'ancien et le nouveau mot de passe |                                     |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -175,10 +184,10 @@ Une ligne par séance de travail.
 
 ## Répartition du travail pour la partie 1
 
-| Membre | Principales contributions |
-|---|---|
-| Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+| Membre              | Principales contributions |
+| ------------------- | ------------------------- |
+| Membre 1 (ETU 3920) | Etape1 / 4                |
+| Membre 2 (ETU 4161) | Etape2 / 3                |
 
 ---
 
@@ -186,8 +195,8 @@ Une ligne par séance de travail.
 
 **Points réussis :** …
 
-**Difficultés principales :** …
+**Difficultés principales :** generation email 
 
-**Notion de sécurité mieux comprise après cette partie, expliquée avec les mots du binôme :** …
-
-**Points à reprendre avec l'enseignant :** …
+**Notion de sécurité mieux comprise après cette partie, expliquée avec les mots du binôme :**
+Le jeton dans le lien, c'est comme une clé : celui qui l'a peut changer le mot de passe sans connaître l'ancien , et on le stocke hashé dans la base
+**Points à reprendre avec l'enseignant :** verification email 
