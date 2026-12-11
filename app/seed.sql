@@ -63,8 +63,8 @@ INSERT INTO ligne_reservation (id_reservation, id_vehicule, prix_jour, nb_jours,
 UPDATE reservation_voiture
 SET total = (SELECT COALESCE(SUM(sous_total), 0) FROM ligne_reservation l WHERE l.id_reservation = reservation_voiture.id_reservation);
 
-INSERT INTO historique_statut (id_reservation, id_statut, date_changement)
-SELECT id_reservation, id_statut, date_reservation FROM reservation_voiture;
+INSERT INTO historique_statut (id_reservation, id_statut_ancien, id_statut, id_utilisateur, date_changement)
+SELECT id_reservation, NULL, id_statut, id_utilisateur, date_reservation FROM reservation_voiture;
 
 INSERT INTO historique_kilometrage (id_vehicule, kilometrage, date_releve, id_reservation) VALUES
 (1, 12000, '2026-12-01 17:00:00', 1);

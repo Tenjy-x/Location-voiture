@@ -111,13 +111,18 @@ CREATE TABLE ligne_reservation (
 CREATE INDEX idx_ligne_vehicule ON ligne_reservation(id_vehicule);
 CREATE INDEX idx_ligne_reservation ON ligne_reservation(id_reservation);
 
+-- Une ligne par changement : de quel statut à quel statut, par qui, quand
 CREATE TABLE historique_statut (
     id_historique INTEGER PRIMARY KEY AUTOINCREMENT,
     id_reservation INT NOT NULL,
-    id_statut INT NOT NULL,
+    id_statut_ancien INT NULL,          -- vide à la création de la réservation
+    id_statut INT NOT NULL,             -- nouveau statut
+    id_utilisateur INT NULL,            -- qui a fait le changement
     date_changement TIMESTAMP DEFAULT (datetime('now', 'localtime')),
     FOREIGN KEY (id_reservation) REFERENCES reservation_voiture(id_reservation) ON DELETE CASCADE,
-    FOREIGN KEY (id_statut) REFERENCES statut_reservation(id_statut)
+    FOREIGN KEY (id_statut_ancien) REFERENCES statut_reservation(id_statut),
+    FOREIGN KEY (id_statut) REFERENCES statut_reservation(id_statut),
+    FOREIGN KEY (id_utilisateur) REFERENCES utilisateur(id_utilisateur)
 );
 
 CREATE TABLE historique_kilometrage (

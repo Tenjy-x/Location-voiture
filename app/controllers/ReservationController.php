@@ -214,7 +214,7 @@ class ReservationController {
     }
 
     public function valider($id) {
-        Auth::exiger(['gestionnaire']);
+        $user = Auth::exiger(['gestionnaire']);
         $retour = $this->urlRetour('/reservations');
         $reservationModel = new ReservationModel(Flight::db());
         $reservation = $reservationModel->getReservationById($id);
@@ -223,7 +223,7 @@ class ReservationController {
             Flight::notFound();
             return;
         }
-        if ($reservation['statut'] !== 'en_attente') {
+        if (!ReservationModel::transitionAutorisee($reservation['statut'], 'confirmee')) {
             Flight::redirect($retour . '?erreur=Cette demande a déjà été traitée');
             return;
         }
@@ -241,12 +241,12 @@ class ReservationController {
             }
         }
 
-        $reservationModel->valider($id);
+        $reservationModel->valider($id, $user['id_utilisateur']);
         Flight::redirect($retour . '?msg=Réservation validée');
     }
 
     public function refuser($id) {
-        Auth::exiger(['gestionnaire']);
+        $user = Auth::exiger(['gestionnaire']);
         $retour = $this->urlRetour('/reservations');
         $reservationModel = new ReservationModel(Flight::db());
         $reservation = $reservationModel->getReservationById($id);
@@ -255,12 +255,12 @@ class ReservationController {
             Flight::notFound();
             return;
         }
-        if ($reservation['statut'] !== 'en_attente') {
+        if (!ReservationModel::transitionAutorisee($reservation['statut'], 'refusee')) {
             Flight::redirect($retour . '?erreur=Cette demande a déjà été traitée');
             return;
         }
 
-        $reservationModel->refuser($id);
+        $reservationModel->refuser($id, $user['id_utilisateur']);
         Flight::redirect($retour . '?msg=Réservation refusée');
     }
 
@@ -272,11 +272,11 @@ class ReservationController {
         if (!$reservation) {
             return;
         }
-        if (!in_array($reservation['statut'], ['en_attente', 'confirmee']) || strtotime($reservation['date_debut']) <= time()) {
+        if (!ReservationModel::transitionAutorisee($reservation['statut'], 'annulee') || strtotime($reservation['date_debut']) <= time()) {
             Flight::redirect($retour . '?erreur=Cette réservation ne peut plus être annulée');
             return;
         }
-        $reservationModel->annuler($id);
+        $reservationModel->annuler($id, $user['id_utilisateur']);
         Flight::redirect($retour . '?msg=Réservation annulée');
     }
 
@@ -311,7 +311,7 @@ class ReservationController {
             return;
         }
 
-        $terminee = $reservationModel->rendreLigne($ligne, $vehicule['kilometrage'], $kmRetour);
+        $terminee = $reservationModel->rendreLigne($ligne, $vehicule['kilometrage'], $kmRetour, $user['id_utilisateur']);
         $vehiculeModel->updateKilometrage($vehicule['id_vehicule'], $kmRetour);
         $vehiculeModel->addHistoriqueKm([$vehicule['id_vehicule'], $kmRetour, $id]);
         Flight::redirect($url . '?msg=' . ($terminee ? 'Tous les véhicules sont rendus, réservation terminée' : 'Véhicule ' . $vehicule['immatriculation'] . ' rendu'));
