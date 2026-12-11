@@ -36,32 +36,51 @@ class ReservationModel {
         return $st->fetchAll();
     }
 
-    // On utilise le code du statut ('confirmee'...), jamais son id
-    private function ajouterHistorique($idReservation, $code) {
-        $st = $this->db->prepare("INSERT INTO historique_statut (id_reservation, id_statut)
-                                  VALUES (?, (SELECT id_statut FROM statut_reservation WHERE code = ?))");
-        $st->execute([$idReservation, $code]);
+    // Passages de statut autorisés. Terminée, annulée et refusée sont finales.
+    const TRANSITIONS = [
+        'en_attente' => ['confirmee', 'refusee', 'annulee'],
+        'confirmee'  => ['terminee', 'annulee'],
+        'terminee'   => [],
+        'annulee'    => [],
+        'refusee'    => [],
+    ];
+
+    public static function transitionAutorisee($ancien, $nouveau) {
+        return in_array($nouveau, self::TRANSITIONS[$ancien] ?? []);
     }
 
-    private function changerStatut($idReservation, $code) {
+    // On utilise le code du statut ('confirmee'...), jamais son id. $ancien vaut null à la création.
+    private function ajouterHistorique($idReservation, $ancien, $nouveau, $idUtilisateur) {
+        $st = $this->db->prepare("INSERT INTO historique_statut (id_reservation, id_statut_ancien, id_statut, id_utilisateur)
+                                  VALUES (?, (SELECT id_statut FROM statut_reservation WHERE code = ?),
+                                          (SELECT id_statut FROM statut_reservation WHERE code = ?), ?)");
+        $st->execute([$idReservation, $ancien, $nouveau, $idUtilisateur]);
+    }
+
+    // Tout changement de statut passe par ici : on vérifie la transition, puis on note l'historique
+    private function changerStatut($idReservation, $nouveau, $idUtilisateur) {
+        $ancien = $this->getReservationById($idReservation)['statut'];
+        if (!self::transitionAutorisee($ancien, $nouveau)) {
+            throw new \RuntimeException("Passage de '$ancien' à '$nouveau' interdit");
+        }
         $st = $this->db->prepare("UPDATE reservation_voiture
                                   SET id_statut = (SELECT id_statut FROM statut_reservation WHERE code = ?),
                                       date_modification = datetime('now', 'localtime')
                                   WHERE id_reservation = ?");
-        $st->execute([$code, $idReservation]);
-        $this->ajouterHistorique($idReservation, $code);
+        $st->execute([$nouveau, $idReservation]);
+        $this->ajouterHistorique($idReservation, $ancien, $nouveau, $idUtilisateur);
     }
 
-    public function valider($id) {
-        $this->changerStatut($id, 'confirmee');
+    public function valider($id, $idUtilisateur) {
+        $this->changerStatut($id, 'confirmee', $idUtilisateur);
     }
 
-    public function refuser($id) {
-        $this->changerStatut($id, 'refusee');
+    public function refuser($id, $idUtilisateur) {
+        $this->changerStatut($id, 'refusee', $idUtilisateur);
     }
 
-    public function annuler($id) {
-        $this->changerStatut($id, 'annulee');
+    public function annuler($id, $idUtilisateur) {
+        $this->changerStatut($id, 'annulee', $idUtilisateur);
     }
 
     // $entete = [id_utilisateur, date_debut, date_fin, motif]
@@ -79,7 +98,7 @@ class ReservationModel {
                 $this->insererLigne($id, $v, $nbJours);
             }
             $this->recalculerTotal($id);
-            $this->ajouterHistorique($id, 'en_attente');
+            $this->ajouterHistorique($id, null, 'en_attente', $entete[0]);
 
             $this->db->commit();
             return $id;
@@ -118,14 +137,14 @@ class ReservationModel {
     }
 
     // Quand tous les véhicules sont rendus, la réservation passe à "terminee"
-    public function rendreLigne($ligne, $kmDepart, $kmRetour) {
+    public function rendreLigne($ligne, $kmDepart, $kmRetour, $idUtilisateur) {
         $st = $this->db->prepare("UPDATE ligne_reservation SET km_depart = ?, km_retour = ? WHERE id_ligne = ?");
         $st->execute([$kmDepart, $kmRetour, $ligne['id_ligne']]);
 
         $st = $this->db->prepare("SELECT COUNT(*) AS restants FROM ligne_reservation WHERE id_reservation = ? AND km_retour IS NULL");
         $st->execute([$ligne['id_reservation']]);
         if ((int) $st->fetch()['restants'] === 0) {
-            $this->changerStatut($ligne['id_reservation'], 'terminee');
+            $this->changerStatut($ligne['id_reservation'], 'terminee', $idUtilisateur);
             return true;
         }
         return false;
@@ -221,9 +240,13 @@ class ReservationModel {
     }
 
     public function getHistoriqueStatut($idReservation) {
-        $st = $this->db->prepare("SELECT h.date_changement, s.code, s.libelle, s.couleur
+        $st = $this->db->prepare("SELECT h.date_changement, s.code, s.libelle, s.couleur,
+                                         a.libelle AS ancien_libelle, a.couleur AS ancien_couleur,
+                                         u.prenom, u.nom, u.role
                                   FROM historique_statut h
                                   JOIN statut_reservation s ON s.id_statut = h.id_statut
+                                  LEFT JOIN statut_reservation a ON a.id_statut = h.id_statut_ancien
+                                  LEFT JOIN utilisateur u ON u.id_utilisateur = h.id_utilisateur
                                   WHERE h.id_reservation = ?
                                   ORDER BY h.date_changement, h.id_historique");
         $st->execute([$idReservation]);

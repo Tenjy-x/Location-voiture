@@ -54,9 +54,18 @@ $retour = '/reservations/' . $r['id_reservation'];
             <div class="card-header">Historique des statuts</div>
             <ul class="list-group list-group-flush">
                 <?php foreach ($historique as $h): ?>
-                    <li class="list-group-item d-flex justify-content-between">
+                    <li class="list-group-item">
+                        <?php if ($h['ancien_libelle']): ?>
+                            <span class="badge badge-<?= htmlspecialchars($h['ancien_couleur']) ?>"><?= htmlspecialchars($h['ancien_libelle']) ?></span>
+                            &rarr;
+                        <?php endif; ?>
                         <span class="badge badge-<?= htmlspecialchars($h['couleur']) ?>"><?= htmlspecialchars($h['libelle']) ?></span>
-                        <small class="text-muted"><?= date('d/m/Y H:i', strtotime($h['date_changement'])) ?></small>
+                        <small class="text-muted d-block mt-1">
+                            <?= date('d/m/Y H:i', strtotime($h['date_changement'])) ?>
+                            <?php if ($h['prenom']): ?>
+                                · par <?= htmlspecialchars($h['prenom'] . ' ' . $h['nom']) ?> (<?= htmlspecialchars($h['role']) ?>)
+                            <?php endif; ?>
+                        </small>
                     </li>
                 <?php endforeach; ?>
             </ul>
