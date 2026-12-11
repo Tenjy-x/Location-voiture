@@ -1,10 +1,10 @@
 -- Données de test (mot de passe de tous les comptes : 1234)
 
-INSERT INTO utilisateur (nom, prenom, email, mot_de_passe, role) VALUES
-('Rakoto', 'Admin', 'admin@flotte.mg', '$2y$12$wSq8mOIXqtyOgdxz9S5FueDX9anKs2.DNjZQiBpyV3D6TERY6CJlS', 'admin'),
-('Rabe', 'Gina', 'gestionnaire@flotte.mg', '$2y$12$wSq8mOIXqtyOgdxz9S5FueDX9anKs2.DNjZQiBpyV3D6TERY6CJlS', 'gestionnaire'),
-('Randria', 'Eric', 'employe@flotte.mg', '$2y$12$wSq8mOIXqtyOgdxz9S5FueDX9anKs2.DNjZQiBpyV3D6TERY6CJlS', 'employe'),
-('Andriamanga', 'Fara', 'employe2@flotte.mg', '$2y$12$wSq8mOIXqtyOgdxz9S5FueDX9anKs2.DNjZQiBpyV3D6TERY6CJlS', 'employe');
+INSERT INTO utilisateur (nom, prenom, email, mot_de_passe, role, email_verifie_le) VALUES
+('Rakoto', 'Admin', 'admin@flotte.mg', '$2y$12$wSq8mOIXqtyOgdxz9S5FueDX9anKs2.DNjZQiBpyV3D6TERY6CJlS', 'admin', datetime('now', 'localtime')),
+('Rabe', 'Gina', 'gestionnaire@flotte.mg', '$2y$12$wSq8mOIXqtyOgdxz9S5FueDX9anKs2.DNjZQiBpyV3D6TERY6CJlS', 'gestionnaire', datetime('now', 'localtime')),
+('Randria', 'Eric', 'employe@flotte.mg', '$2y$12$wSq8mOIXqtyOgdxz9S5FueDX9anKs2.DNjZQiBpyV3D6TERY6CJlS', 'employe', datetime('now', 'localtime')),
+('Andriamanga', 'Fara', 'employe2@flotte.mg', '$2y$12$wSq8mOIXqtyOgdxz9S5FueDX9anKs2.DNjZQiBpyV3D6TERY6CJlS', 'employe', datetime('now', 'localtime'));
 
 INSERT INTO type_vehicule (nom_type, description_type, prix_jour) VALUES
 ('Citadine', 'Petite voiture pour la ville', 50000),
@@ -68,3 +68,4 @@ SELECT id_reservation, id_statut, date_reservation FROM reservation_voiture;
 
 INSERT INTO historique_kilometrage (id_vehicule, kilometrage, date_releve, id_reservation) VALUES
 (1, 12000, '2026-12-01 17:00:00', 1);
+

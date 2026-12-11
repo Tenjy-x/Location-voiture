@@ -73,10 +73,10 @@ Le lien permet de changer le mot de passe sans avoir l'ancien, donc c'est un peu
 
 | Fonction                                                            | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 | ------------------------------------------------------------------- | ---- | ---- | -------------------------------------- |
-| Champ de suivi de la vérification (par exemple `email_verified_at`) | [ ]  | …    | …                                      |
-| Lien de vérification envoyé à l'inscription                         | [ ]  | …    | …                                      |
+| Champ de suivi de la vérification (par exemple `email_verified_at`) | [X]  | 4161   | …                                      |
+| Lien de vérification envoyé à l'inscription                         | [X]  | 4161    | …                                      |
 | Renvoi possible du lien                                             | [ ]  | …    | …                                      |
-| Accès limité tant que l'adresse n'est pas vérifiée                  | [ ]  | …    | …                                      |
+| Accès limité tant que l'adresse n'est pas vérifiée                  | [X]  | 4161    | …                                      |
 | Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [ ]  | …    | …                                      |
 | Ancienne adresse conservée jusqu'à la confirmation                  | [ ]  | …    | …                                      |
 
