@@ -90,13 +90,13 @@
 
 ## Étape 3 : Préférences de l'utilisateur
 
-| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-|---|---|---|---|
-| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [ ] | … | … |
-| Choix de la langue (au moins deux langues pour les libellés principaux) | [ ] | … | … |
-| Activation et désactivation des notifications | [ ] | … | … |
-| Préférences enregistrées côté serveur | [ ] | … | … |
-| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [ ] | … | … |
+| Fonction                                                                           | Fait | Date       | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| ---------------------------------------------------------------------------------- | ---- | ---------- | -------------------------------------- |
+| Table des préférences (par exemple `UserPreference`) ajoutée au schéma             | [x]  | 2026-12-11 | 3920                                   |
+| Choix de la langue (au moins deux langues pour les libellés principaux)            | [x]  | 2026-12-11 | 3920                                   |
+| Activation et désactivation des notifications                                      | [x]  | 2026-12-11 | 3920                                   |
+| Préférences enregistrées côté serveur                                              | [x]  | 2026-12-11 | 3920                                   |
+| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [x]  | 2026-12-11 | 3920                                   |
 
 **Organisation retenue pour les textes traduits (fichiers de langue, tableau, autre) et justification :**
 
@@ -106,13 +106,13 @@
 
 ## Étape 4 : Gestion de la perte de connexion
 
-| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-|---|---|---|---|
-| Message clair lorsqu'une requête échoue faute de réseau | [ ] | … | … |
-| Saisie du formulaire conservée après l'échec | [ ] | … | … |
-| Bouton pour réessayer | [ ] | … | … |
-| Détection de l'état en ligne ou hors ligne | [ ] | … | … |
-| Aucun doublon créé lorsque l'utilisateur réessaie | [ ] | … | … |
+| Fonction                                                | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| ------------------------------------------------------- | ---- | ---- | -------------------------------------- |
+| Message clair lorsqu'une requête échoue faute de réseau | [ ]  | …    | …                                      |
+| Saisie du formulaire conservée après l'échec            | [ ]  | …    | …                                      |
+| Bouton pour réessayer                                   | [ ]  | …    | …                                      |
+| Détection de l'état en ligne ou hors ligne              | [ ]  | …    | …                                      |
+| Aucun doublon créé lorsque l'utilisateur réessaie       | [ ]  | …    | …                                      |
 
 **Méthode du test (par exemple coupure du réseau dans les outils du navigateur) et résultat :**
 
