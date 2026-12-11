@@ -50,8 +50,8 @@
 | Fonction                                                | Fait | Date       | Réalisé par (ETU 1, ETU 2 ou les deux) |
 | ------------------------------------------------------- | ---- | ---------- | -------------------------------------- |
 | Page de demande de réinitialisation                     | [x]  | 2026-12-11 | 3920                                   |
-| Jeton aléatoire stocké avec une date d'expiration       | [x]  | …          | …                                      |
-| Lien de réinitialisation envoyé (envoi réel ou simulé)  | [ ]  | …          | …                                      |
+| Jeton aléatoire stocké avec une date d'expiration       | [x]  | 2026-12-11 | 3920                                   |
+| Lien de réinitialisation envoyé (envoi réel ou simulé)  | [x ] | 2026-12-11 | 3920                                   |
 | Page de saisie du nouveau mot de passe                  | [ ]  | …          | …                                      |
 | Jeton à usage unique, invalidé après emploi             | [ ]  | …          | …                                      |
 | Message identique que le compte existe ou non           | [ ]  | …          | …                                      |

@@ -1,0 +1,45 @@
+==================================================
+Date    : 11/12/2026 09:22:22
+À       : tendrymk848@gmail.com
+Sujet   : Réinitialisation de votre mot de passe
+--------------------------------------------------
+Bonjour YY,
+
+Vous avez demandé à réinitialiser votre mot de passe.
+Cliquez sur ce lien pour en choisir un nouveau :
+
+http://localhost:8000/reinitialiser?jeton=dcbb37805874e8b5ca81b93551b9d7bd2474f59f058d57ebc6b2220661de7ad9
+
+Ce lien est valable 30 minutes et ne peut servir qu'une seule fois.
+Si vous n'êtes pas à l'origine de cette demande, ignorez ce message.
+
+==================================================
+Date    : 11/12/2026 09:27:08
+À       : tendrymk848@gmail.com
+Sujet   : Réinitialisation de votre mot de passe
+--------------------------------------------------
+Bonjour YY,
+
+Vous avez demandé à réinitialiser votre mot de passe.
+Cliquez sur ce lien pour en choisir un nouveau :
+
+http://localhost:8000/reinitialiser?jeton=87e2a7a92756a40353a4010c3e4acfc8f79e66f6c6894ee080a32c0ef95d1957
+
+Ce lien est valable 30 minutes et ne peut servir qu'une seule fois.
+Si vous n'êtes pas à l'origine de cette demande, ignorez ce message.
+
+==================================================
+Date    : 11/12/2026 09:28:00
+À       : employe@flotte.mg
+Sujet   : Réinitialisation de votre mot de passe
+--------------------------------------------------
+Bonjour Eric,
+
+Vous avez demandé à réinitialiser votre mot de passe.
+Cliquez sur ce lien pour en choisir un nouveau :
+
+http://localhost:8000/reinitialiser?jeton=5d939606ca21313da31ec6875397ed47e49583cb8cbdc052b29ddeff89507f3f
+
+Ce lien est valable 30 minutes et ne peut servir qu'une seule fois.
+Si vous n'êtes pas à l'origine de cette demande, ignorez ce message.
+
