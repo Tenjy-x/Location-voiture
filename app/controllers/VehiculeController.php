@@ -9,7 +9,6 @@ use Flight;
 
 class VehiculeController {
 
-    // Liste avec filtre type / disponibilité, tri et pagination
     public function liste() {
         Auth::exiger();
         $query = Flight::request()->query;
@@ -43,7 +42,6 @@ class VehiculeController {
         ]);
     }
 
-    // Détail : infos + réservations à venir + historique + kilométrage
     public function detail($id) {
         Auth::exiger();
         $vehiculeModel = new VehiculeModel(Flight::db());
@@ -67,7 +65,6 @@ class VehiculeController {
         ]);
     }
 
-    // Formulaire ajout / modification (gestionnaire et admin)
     public function formulaire($id = null) {
         Auth::exiger(['gestionnaire', 'admin']);
         $vehicule = null;
@@ -106,7 +103,6 @@ class VehiculeController {
             'statut'          => $data->statut ?? 'disponible',
         ];
 
-        // Validation côté serveur
         $erreurs = [];
         if ($saisie['immatriculation'] === '') {
             $erreurs['immatriculation'] = "L'immatriculation est obligatoire";
@@ -153,7 +149,6 @@ class VehiculeController {
         }
     }
 
-    // Confirmation de la suppression logique
     public function confirmerSuppression($id) {
         Auth::exiger(['gestionnaire', 'admin']);
         $vehiculeModel = new VehiculeModel(Flight::db());
@@ -165,7 +160,7 @@ class VehiculeController {
         $this->afficherConfirmation($vehicule, false);
     }
 
-    // Suppression logique : le véhicule est désactivé, l'historique est conservé
+    // On désactive le véhicule, son historique reste
     public function supprimer($id) {
         Auth::exiger(['gestionnaire', 'admin']);
         $vehiculeModel = new VehiculeModel(Flight::db());
@@ -182,7 +177,6 @@ class VehiculeController {
         Flight::redirect('/vehicules?msg=Véhicule supprimé');
     }
 
-    // Confirmation de la suppression définitive (admin)
     public function confirmerSuppressionDefinitive($id) {
         Auth::exiger(['admin']);
         $vehiculeModel = new VehiculeModel(Flight::db());
@@ -194,7 +188,7 @@ class VehiculeController {
         $this->afficherConfirmation($vehicule, true);
     }
 
-    // Suppression définitive : refusée s'il reste des réservations (historique)
+    // Impossible s'il a des réservations
     public function supprimerDefinitivement($id) {
         Auth::exiger(['admin']);
         $vehiculeModel = new VehiculeModel(Flight::db());

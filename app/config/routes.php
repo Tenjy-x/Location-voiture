@@ -39,6 +39,8 @@ $router->group('', function (Router $router) use ($app) {
 	// Mot de passe oublié
 	$router->get('/mot-de-passe-oublie', [MotDePasseController::class, 'afficherDemande']);
 	$router->post('/mot-de-passe-oublie', [MotDePasseController::class, 'demander']);
+	$router->get('/reinitialiser', [MotDePasseController::class, 'afficherReinitialisation']);
+	$router->post('/reinitialiser', [MotDePasseController::class, 'reinitialiser']);
 	$router->get('/logout', [LoginController::class, 'deconnexion']);
 
 	// Véhicules
@@ -84,7 +86,7 @@ $router->group('', function (Router $router) use ($app) {
 
 }, [SecurityHeadersMiddleware::class]);
 
-// Page 404 pour toute adresse inconnue
+// Adresse inconnue : page 404
 $app->map('notFound', function () use ($app) {
 	$app->halt(404, $app->view()->fetch('Modal', ['page' => '404']));
 });

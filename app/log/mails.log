@@ -43,3 +43,18 @@ http://localhost:8000/reinitialiser?jeton=5d939606ca21313da31ec6875397ed47e49583
 Ce lien est valable 30 minutes et ne peut servir qu'une seule fois.
 Si vous n'êtes pas à l'origine de cette demande, ignorez ce message.
 
+==================================================
+Date    : 11/12/2026 09:30:40
+À       : employe@flotte.mg
+Sujet   : Réinitialisation de votre mot de passe
+--------------------------------------------------
+Bonjour Eric,
+
+Vous avez demandé à réinitialiser votre mot de passe.
+Cliquez sur ce lien pour en choisir un nouveau :
+
+http://localhost:8000/reinitialiser?jeton=a105c5844289fc9f6a28354f6950f2e07f61a3880efcf7cf28ab0a56f56f9c31
+
+Ce lien est valable 30 minutes et ne peut servir qu'une seule fois.
+Si vous n'êtes pas à l'origine de cette demande, ignorez ce message.
+

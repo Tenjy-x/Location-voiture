@@ -1,11 +1,7 @@
 <?php
 namespace app\utils;
 
-/*
- * Envoi d'e-mail SIMULÉ
- * Au lieu d'envoyer un vrai e-mail (il faudrait un serveur SMTP), on écrit le message
- * à la fin du fichier app/log/mails.log. On ouvre ce fichier pour "lire" l'e-mail reçu.
- */
+// Envoi d'e-mail simulé : le message est écrit dans app/log/mails.log
 class Mail {
 
     public static function fichier() {

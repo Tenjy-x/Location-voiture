@@ -7,16 +7,9 @@ use app\utils\Auth;
 use app\utils\Mail;
 use Flight;
 
-/*
- * Mot de passe oublié
- * Étape 1 : page de demande de réinitialisation (saisie de l'e-mail).
- * Étape 2 : jeton aléatoire stocké avec une date d'expiration.
- * Étape 3 : lien de réinitialisation envoyé par e-mail (simulé : écrit dans app/log/mails.log).
- * Les étapes suivantes (nouveau mot de passe) viendront ici.
- */
+// Mot de passe oublié : demande, envoi du lien, puis choix du nouveau mot de passe
 class MotDePasseController {
 
-    // GET /mot-de-passe-oublie : le formulaire
     public function afficherDemande() {
         if (Auth::utilisateur()) {
             Flight::redirect('/vehicules');
@@ -25,7 +18,6 @@ class MotDePasseController {
         Flight::render('MotDePasseOublie', ['email' => '', 'erreur' => null, 'envoye' => false]);
     }
 
-    // POST /mot-de-passe-oublie : l'utilisateur envoie son e-mail
     public function demander() {
         $email = trim(Flight::request()->data->email ?? '');
 
@@ -42,14 +34,56 @@ class MotDePasseController {
             $this->envoyerLien($user, $jeton);
         }
 
-        // ... mais on affiche TOUJOURS le même message : on ne révèle pas si l'e-mail a un compte.
 
         Flight::render('MotDePasseOublie', ['email' => '', 'erreur' => null, 'envoye' => true]);
     }
 
-    // Construit le lien avec le jeton EN CLAIR et l'envoie par e-mail (simulé)
+    // Page ouverte depuis le lien de l'e-mail
+    public function afficherReinitialisation() {
+        $jeton = Flight::request()->query->jeton ?? '';
+        $reinitialisationModel = new ReinitialisationModel(Flight::db());
+
+        if (!is_string($jeton) || !$reinitialisationModel->trouverValide($jeton)) {
+            Flight::render('Reinitialiser', ['etat' => 'invalide']);
+            return;
+        }
+        Flight::render('Reinitialiser', ['etat' => 'formulaire', 'jeton' => $jeton, 'erreurs' => []]);
+    }
+
+    public function reinitialiser() {
+        $data = Flight::request()->data;
+        $jeton = $data->jeton ?? '';
+        $nouveau = $data->nouveau ?? '';
+        $confirmation = $data->confirmation ?? '';
+
+        // On revérifie : le lien a pu expirer pendant que la page était ouverte
+        $reinitialisationModel = new ReinitialisationModel(Flight::db());
+        $demande = is_string($jeton) ? $reinitialisationModel->trouverValide($jeton) : false;
+        if (!$demande) {
+            Flight::render('Reinitialiser', ['etat' => 'invalide']);
+            return;
+        }
+
+        $erreurs = [];
+        if (strlen($nouveau) < 4) {
+            $erreurs['nouveau'] = 'Au moins 4 caractères.';
+        }
+        if ($nouveau !== $confirmation) {
+            $erreurs['confirmation'] = 'Les deux mots de passe ne sont pas identiques.';
+        }
+        if ($erreurs) {
+            Flight::render('Reinitialiser', ['etat' => 'formulaire', 'jeton' => $jeton, 'erreurs' => $erreurs]);
+            return;
+        }
+
+        $userModel = new UtilisateurModel(Flight::db());
+        $userModel->updateMotDePasse([password_hash($nouveau, PASSWORD_DEFAULT), $demande['id_utilisateur']]);
+
+        Flight::render('Reinitialiser', ['etat' => 'termine']);
+    }
+
+    // L'e-mail est simulé : il est écrit dans app/log/mails.log
     private function envoyerLien($user, $jeton) {
-        // Adresse complète du site, par exemple http://localhost:8000
         $site = (Flight::request()->secure ? 'https' : 'http') . '://' . Flight::request()->host;
         $lien = $site . '/reinitialiser?jeton=' . $jeton;
 

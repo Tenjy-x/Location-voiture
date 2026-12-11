@@ -32,7 +32,7 @@ class LoginController {
 
         $userModel = new UtilisateurModel(Flight::db());
         $user = $userModel->findByEmail($email);
-        // Même message si l'email ou le mot de passe est faux (on ne dit pas lequel)
+        // Même message dans les deux cas, on ne dit pas ce qui est faux
         if (!$user || !password_verify($password, $user['mot_de_passe'])) {
             $tentativeModel->enregistrer($email, $ip, false);
             Flight::render('Login', ['email' => $email, 'error' => 'Email ou mot de passe incorrect']);

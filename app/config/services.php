@@ -6,30 +6,23 @@ use flight\debug\database\PdoQueryCapture;
 use flight\debug\tracy\TracyExtensionLoader;
 use Tracy\Debugger;
 
-/*********************************************
- *         FlightPHP Service Setup           *
- *********************************************
- * @var array  $config  From config.php
- * @var Engine $app     FlightPHP app instance
- **********************************************/
+/**
+ * @var array  $config
+ * @var Engine $app
+ */
 
-// La configuration est accessible partout via Flight::get('config').
+// La config est lisible partout avec Flight::get('config')
 $app->set('config', $config);
 
-/*********************************************
- *           Tracy Debugger Setup            *
- *********************************************/
-Debugger::enable(); // Auto-detects environment
+// Tracy : affichage des erreurs pendant le développement
+Debugger::enable();
 Debugger::$logDirectory = __DIR__ . $ds . '..' . $ds . 'log';
 Debugger::$strictMode = true;
 if (Debugger::$showBar === true && php_sapi_name() !== 'cli') {
 	(new TracyExtensionLoader($app));
 }
 
-/**********************************************
- *           Database Service Setup           *
- **********************************************/
-// SQLite : toute la base est dans un seul fichier
+// Base SQLite : un seul fichier
 $dsn = 'sqlite:' . $config['database']['file_path'];
 
 $pdoClass = Debugger::$showBar === true ? PdoQueryCapture::class : PdoWrapper::class;

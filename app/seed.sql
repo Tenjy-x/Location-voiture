@@ -1,13 +1,11 @@
--- Insertion des données de test
+-- Données de test (mot de passe de tous les comptes : 1234)
 
--- 1. Utilisateurs (mot de passe pour tous : 1234)
 INSERT INTO utilisateur (nom, prenom, email, mot_de_passe, role) VALUES
 ('Rakoto', 'Admin', 'admin@flotte.mg', '$2y$12$wSq8mOIXqtyOgdxz9S5FueDX9anKs2.DNjZQiBpyV3D6TERY6CJlS', 'admin'),
 ('Rabe', 'Gina', 'gestionnaire@flotte.mg', '$2y$12$wSq8mOIXqtyOgdxz9S5FueDX9anKs2.DNjZQiBpyV3D6TERY6CJlS', 'gestionnaire'),
 ('Randria', 'Eric', 'employe@flotte.mg', '$2y$12$wSq8mOIXqtyOgdxz9S5FueDX9anKs2.DNjZQiBpyV3D6TERY6CJlS', 'employe'),
 ('Andriamanga', 'Fara', 'employe2@flotte.mg', '$2y$12$wSq8mOIXqtyOgdxz9S5FueDX9anKs2.DNjZQiBpyV3D6TERY6CJlS', 'employe');
 
--- 2. Types de véhicule
 INSERT INTO type_vehicule (nom_type, description_type, prix_jour) VALUES
 ('Citadine', 'Petite voiture pour la ville', 50000),
 ('Berline', 'Voiture confortable pour les longs trajets', 80000),
@@ -15,7 +13,6 @@ INSERT INTO type_vehicule (nom_type, description_type, prix_jour) VALUES
 ('Utilitaire', 'Transport de matériel', 100000),
 ('Minibus', 'Transport de groupe', 150000);
 
--- 3. Véhicules
 INSERT INTO vehicule (immatriculation, marque, modele, id_type, nb_places, kilometrage, statut) VALUES
 ('1001 TBA', 'Renault', 'Clio', 1, 5, 12000, 'disponible'),
 ('1002 TBB', 'Toyota', 'Yaris', 1, 5, 25400, 'disponible'),
@@ -30,11 +27,9 @@ INSERT INTO vehicule (immatriculation, marque, modele, id_type, nb_places, kilom
 ('1011 TBK', 'Kia', 'Picanto', 1, 4, 8000, 'disponible'),
 ('1012 TBL', 'Nissan', 'Patrol', 3, 7, 140000, 'maintenance');
 
--- 4. Kilométrage initial de chaque véhicule
 INSERT INTO historique_kilometrage (id_vehicule, kilometrage)
 SELECT id_vehicule, kilometrage FROM vehicule;
 
--- 5. Statuts de réservation
 INSERT INTO statut_reservation (code, libelle, couleur, est_final, ordre) VALUES
 ('en_attente', 'En attente', 'warning', 0, 1),
 ('confirmee',  'Confirmée',  'info',    0, 2),
@@ -42,8 +37,6 @@ INSERT INTO statut_reservation (code, libelle, couleur, est_final, ordre) VALUES
 ('annulee',    'Annulée',    'danger',  1, 4),
 ('refusee', 'Refusée' , 'danger' , 1 , 5);
 
--- 6. Réservations de test (l'en-tête : qui, quand, pourquoi, statut)
--- Les dates s'écrivent simplement 'AAAA-MM-JJ HH:MM:SS'. Le total est calculé plus bas.
 INSERT INTO reservation_voiture (id_utilisateur, date_debut, date_fin, motif, id_statut) VALUES
 (3, '2026-12-01 08:00:00', '2026-12-01 17:00:00', 'Visite client',       (SELECT id_statut FROM statut_reservation WHERE code = 'terminee')),
 (4, '2026-12-03 09:00:00', '2026-12-03 12:00:00', 'Réunion',             (SELECT id_statut FROM statut_reservation WHERE code = 'annulee')),
@@ -55,22 +48,21 @@ INSERT INTO reservation_voiture (id_utilisateur, date_debut, date_fin, motif, id
 
 
 INSERT INTO ligne_reservation (id_reservation, id_vehicule, prix_jour, nb_jours, sous_total, km_depart, km_retour) VALUES
-(1, 1,  50000, 1,  50000, 11800, 12000),   -- Clio, rendue
-(2, 3,  80000, 1,  80000, NULL, NULL),     -- 508 (réservation annulée)
-(3, 1,  50000, 1,  50000, NULL, NULL),     -- Clio le matin
-(4, 1,  50000, 1,  50000, NULL, NULL),     -- Clio l'après-midi
-(5, 5, 120000, 2, 240000, NULL, NULL),     -- Mission terrain : Land Cruiser...
-(5, 7, 100000, 2, 200000, NULL, NULL),     -- ... + Master
-(6, 9, 150000, 1, 150000, NULL, NULL),     -- Team building : Hiace...
-(6, 10, 150000, 1, 150000, NULL, NULL),    -- ... + H1
-(7, 2,  50000, 2, 100000, NULL, NULL),     -- Séminaire : Yaris...
-(7, 3,  80000, 2, 160000, NULL, NULL);     -- ... + 508
+(1, 1,  50000, 1,  50000, 11800, 12000),
+(2, 3,  80000, 1,  80000, NULL, NULL),
+(3, 1,  50000, 1,  50000, NULL, NULL),
+(4, 1,  50000, 1,  50000, NULL, NULL),
+(5, 5, 120000, 2, 240000, NULL, NULL),
+(5, 7, 100000, 2, 200000, NULL, NULL),
+(6, 9, 150000, 1, 150000, NULL, NULL),
+(6, 10, 150000, 1, 150000, NULL, NULL),
+(7, 2,  50000, 2, 100000, NULL, NULL),
+(7, 3,  80000, 2, 160000, NULL, NULL);
 
--- Total de chaque réservation = somme de ses lignes
+-- Total = somme des lignes
 UPDATE reservation_voiture
 SET total = (SELECT COALESCE(SUM(sous_total), 0) FROM ligne_reservation l WHERE l.id_reservation = reservation_voiture.id_reservation);
 
--- Historique : le statut de départ de chaque réservation de test
 INSERT INTO historique_statut (id_reservation, id_statut, date_changement)
 SELECT id_reservation, id_statut, date_reservation FROM reservation_voiture;
 

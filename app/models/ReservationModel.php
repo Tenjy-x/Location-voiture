@@ -3,20 +3,14 @@ namespace app\models;
 
 use app\utils\Tarif;
 
-/*
- * Une réservation fonctionne comme une COMMANDE :
- *   - reservation_voiture = l'en-tête (qui, quand, pourquoi, statut, total)
- *   - ligne_reservation   = les lignes (un véhicule par ligne, avec son prix et son sous-total)
- * Le total est recalculé (recalculerTotal) à chaque ajout ou retrait de ligne.
- */
+// Une réservation = une commande. Ses lignes (ligne_reservation) = les véhicules réservés.
 class ReservationModel {
     private $db;
 
-    // Colonnes de l'en-tête + les infos de son statut.
-    // s.code est renommé "statut" : on peut donc toujours écrire $r['statut'] === 'confirmee'.
+    // On renomme s.code en "statut" pour pouvoir écrire $r['statut'] === 'confirmee'
     private $colonnes = "r.*, s.code AS statut, s.libelle AS statut_libelle, s.couleur AS statut_couleur, s.est_final";
 
-    // Pour les listes : nombre de véhicules et leurs immatriculations ("1001 TBA, 1005 TBE")
+    // Pour les listes : le nombre de véhicules et leurs immatriculations
     private $resumeVehicules = "(SELECT COUNT(*) FROM ligne_reservation l WHERE l.id_reservation = r.id_reservation) AS nb_vehicules,
                                 (SELECT GROUP_CONCAT(v.immatriculation, ', ') FROM ligne_reservation l
                                  JOIN vehicule v ON v.id_vehicule = l.id_vehicule
@@ -26,13 +20,8 @@ class ReservationModel {
         $this->db = $db;
     }
 
-    /*
-     * DÉTECTION DE CONFLIT (pour UN véhicule)
-     * Deux périodes [debut1, fin1] et [debut2, fin2] se chevauchent si :
-     *     debut1 < fin2  ET  debut2 < fin1
-     * On cherche les autres réservations qui contiennent ce véhicule sur une période qui chevauche.
-     * On ignore les réservations annulées ou refusées, et la réservation $idIgnore (celle qu'on modifie).
-     */
+    // Deux périodes se chevauchent si debut1 < fin2 et debut2 < fin1.
+    // On ne compte pas les réservations annulées ou refusées.
     public function getConflits($idVehicule, $debut, $fin, $idIgnore = 0) {
         $st = $this->db->prepare("SELECT $this->colonnes, v.immatriculation
                                   FROM ligne_reservation l
@@ -47,10 +36,7 @@ class ReservationModel {
         return $st->fetchAll();
     }
 
-    // ---- Changements de statut ----
-
-    // On passe toujours par le CODE du statut, jamais par son id (4, 5...)
-    // Chaque changement est aussi noté dans historique_statut.
+    // On utilise le code du statut ('confirmee'...), jamais son id
     private function ajouterHistorique($idReservation, $code) {
         $st = $this->db->prepare("INSERT INTO historique_statut (id_reservation, id_statut)
                                   VALUES (?, (SELECT id_statut FROM statut_reservation WHERE code = ?))");
@@ -78,15 +64,8 @@ class ReservationModel {
         $this->changerStatut($id, 'annulee');
     }
 
-    // ---- Création et lignes ----
-
-    /*
-     * Crée l'en-tête + une ligne par véhicule, dans une TRANSACTION :
-     * si une étape échoue, rien n'est enregistré (jamais de réservation sans lignes).
-     * $entete = [id_utilisateur, date_debut, date_fin, motif]
-     * $vehicules = liste de véhicules (tableaux avec id_vehicule et prix_jour)
-     * Renvoie l'id de la nouvelle réservation.
-     */
+    // $entete = [id_utilisateur, date_debut, date_fin, motif]
+    // Transaction : si une ligne échoue, on annule tout
     public function createReservation($entete, $vehicules) {
         $this->db->beginTransaction();
         try {
@@ -110,28 +89,26 @@ class ReservationModel {
         }
     }
 
-    // Le prix est COPIÉ dans la ligne : si le tarif du type change plus tard, la réservation garde son prix.
+    // On copie le prix dans la ligne pour que la réservation garde son prix si le tarif change
     private function insererLigne($idReservation, $vehicule, $nbJours) {
         $st = $this->db->prepare("INSERT INTO ligne_reservation (id_reservation, id_vehicule, prix_jour, nb_jours, sous_total)
                                   VALUES (?, ?, ?, ?, ?)");
         $st->execute([$idReservation, $vehicule['id_vehicule'], $vehicule['prix_jour'], $nbJours, $vehicule['prix_jour'] * $nbJours]);
     }
 
-    // Ajoute un véhicule à une réservation existante, puis recalcule le total
     public function ajouterLigne($reservation, $vehicule) {
         $nbJours = Tarif::nombreJours($reservation['date_debut'], $reservation['date_fin']);
         $this->insererLigne($reservation['id_reservation'], $vehicule, $nbJours);
         $this->recalculerTotal($reservation['id_reservation']);
     }
 
-    // Retire une ligne, puis recalcule le total
     public function retirerLigne($idLigne, $idReservation) {
         $st = $this->db->prepare("DELETE FROM ligne_reservation WHERE id_ligne = ? AND id_reservation = ?");
         $st->execute([$idLigne, $idReservation]);
         $this->recalculerTotal($idReservation);
     }
 
-    // TOTAL RECALCULÉ : toujours depuis la base (jamais depuis ce qu'envoie le navigateur)
+    // Total = somme des lignes, calculé depuis la base
     public function recalculerTotal($idReservation) {
         $st = $this->db->prepare("UPDATE reservation_voiture
                                   SET total = (SELECT COALESCE(SUM(sous_total), 0) FROM ligne_reservation WHERE id_reservation = ?),
@@ -140,11 +117,7 @@ class ReservationModel {
         $st->execute([$idReservation, $idReservation]);
     }
 
-    /*
-     * Retour d'UN véhicule : on enregistre ses kilomètres.
-     * Quand tous les véhicules de la réservation sont rendus, elle passe à "terminee".
-     * Renvoie true si la réservation est terminée.
-     */
+    // Quand tous les véhicules sont rendus, la réservation passe à "terminee"
     public function rendreLigne($ligne, $kmDepart, $kmRetour) {
         $st = $this->db->prepare("UPDATE ligne_reservation SET km_depart = ?, km_retour = ? WHERE id_ligne = ?");
         $st->execute([$kmDepart, $kmRetour, $ligne['id_ligne']]);
@@ -158,8 +131,6 @@ class ReservationModel {
         return false;
     }
 
-    // ---- Lectures ----
-
     public function getReservationById($id) {
         $st = $this->db->prepare("SELECT $this->colonnes, u.nom, u.prenom, u.email
                                   FROM reservation_voiture r
@@ -170,7 +141,6 @@ class ReservationModel {
         return $st->fetch();
     }
 
-    // Les lignes d'une réservation, avec les infos du véhicule
     public function getLignes($idReservation) {
         $st = $this->db->prepare("SELECT l.*, v.immatriculation, v.marque, v.modele, v.kilometrage, t.nom_type
                                   FROM ligne_reservation l
@@ -188,7 +158,6 @@ class ReservationModel {
         return $st->fetch();
     }
 
-    // Réservations d'un utilisateur
     public function getReservationsByUser($idUtilisateur) {
         $st = $this->db->prepare("SELECT $this->colonnes, $this->resumeVehicules
                                   FROM reservation_voiture r
@@ -199,7 +168,6 @@ class ReservationModel {
         return $st->fetchAll();
     }
 
-    // Toutes les réservations (gestionnaire / admin)
     public function getAllReservations() {
         $st = $this->db->prepare("SELECT $this->colonnes, $this->resumeVehicules, u.nom, u.prenom
                                   FROM reservation_voiture r
@@ -210,7 +178,7 @@ class ReservationModel {
         return $st->fetchAll();
     }
 
-    // Réservations à venir ou en cours d'un véhicule (fiche véhicule)
+    // Pour la fiche véhicule
     public function getReservationsAVenir($idVehicule) {
         $st = $this->db->prepare("SELECT $this->colonnes, u.nom, u.prenom, l.prix_jour
                                   FROM ligne_reservation l
@@ -224,7 +192,6 @@ class ReservationModel {
         return $st->fetchAll();
     }
 
-    // Historique d'un véhicule (passées, annulées, refusées ou terminées)
     public function getHistorique($idVehicule) {
         $st = $this->db->prepare("SELECT $this->colonnes, u.nom, u.prenom, l.km_depart, l.km_retour
                                   FROM ligne_reservation l
@@ -239,7 +206,7 @@ class ReservationModel {
         return $st->fetchAll();
     }
 
-    // Réservations d'un mois (calendrier) : une ligne par véhicule réservé
+    // Pour le calendrier
     public function getReservationsEntre($debut, $fin) {
         $st = $this->db->prepare("SELECT $this->colonnes, v.immatriculation, u.nom, u.prenom
                                   FROM ligne_reservation l
@@ -253,7 +220,6 @@ class ReservationModel {
         return $st->fetchAll();
     }
 
-    // Tous les changements de statut d'une réservation
     public function getHistoriqueStatut($idReservation) {
         $st = $this->db->prepare("SELECT h.date_changement, s.code, s.libelle, s.couleur
                                   FROM historique_statut h
@@ -264,9 +230,7 @@ class ReservationModel {
         return $st->fetchAll();
     }
 
-    // ---- Tableau de bord ----
-
-    // Véhicules pas encore rendus alors que la réservation est finie (une ligne par véhicule)
+    // Véhicules pas encore rendus alors que la réservation est finie
     public function getEnRetard() {
         $st = $this->db->prepare("SELECT $this->colonnes, l.id_vehicule, v.immatriculation, v.marque, v.modele, u.nom, u.prenom
                                   FROM ligne_reservation l
@@ -305,7 +269,6 @@ class ReservationModel {
         return $resultat;
     }
 
-    // Nombre de réservations en attente de validation (à traiter maintenant)
     public function compterEnAttente() {
         $st = $this->db->prepare("SELECT COUNT(*) AS total
                                   FROM reservation_voiture r
@@ -315,7 +278,6 @@ class ReservationModel {
         return (int) $st->fetch()['total'];
     }
 
-    // Chiffre d'affaires : somme des totaux des réservations confirmées ou terminées démarrant sur la période
     public function chiffreAffaires($debut, $fin) {
         $st = $this->db->prepare("SELECT COALESCE(SUM(r.total), 0) AS total
                                   FROM reservation_voiture r

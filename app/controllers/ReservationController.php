@@ -7,16 +7,12 @@ use app\utils\Auth;
 use DateTime;
 use Flight;
 
-/*
- * Une réservation = une COMMANDE qui contient un ou plusieurs véhicules (les lignes).
- * Le total est la somme des lignes : il est recalculé par le modèle à chaque ajout ou retrait.
- */
 class ReservationController {
 
     public function formulaire() {
         Auth::exiger();
         $query = Flight::request()->query;
-        // Valeurs par défaut : demain de 8h à 17h (ou le jour cliqué dans le calendrier)
+        // Par défaut : demain de 8h à 17h, ou le jour cliqué dans le calendrier
         $jour = $query->jour ?? date('Y-m-d', strtotime('+1 day'));
         $saisie = [
             'vehicules'  => isset($query->vehicule) ? [(int) $query->vehicule] : [],
@@ -27,15 +23,11 @@ class ReservationController {
         $this->afficherFormulaire($saisie, [], []);
     }
 
-    /*
-     * Création d'une réservation (en-tête + une ligne par véhicule coché)
-     * avec DÉTECTION DE CONFLIT CÔTÉ SERVEUR pour chaque véhicule.
-     */
     public function creer() {
         $user = Auth::exiger();
         $data = Flight::request()->data;
 
-        // Les véhicules cochés arrivent dans un tableau : vehicules[]=1&vehicules[]=5
+        // Les cases cochées arrivent dans un tableau vehicules[]
         $ids = is_array($data->vehicules) ? $data->vehicules : [];
         $ids = array_values(array_unique(array_map('intval', $ids)));
 
@@ -50,7 +42,6 @@ class ReservationController {
         $reservationModel = new ReservationModel(Flight::db());
         $erreurs = [];
 
-        // 1. Au moins un véhicule, et chacun existe et n'est pas en maintenance
         $vehicules = [];
         if (empty($ids)) {
             $erreurs['vehicules'] = 'Choisissez au moins un véhicule';
@@ -66,7 +57,6 @@ class ReservationController {
             }
         }
 
-        // 2. Les dates sont valides
         $debut = DateTime::createFromFormat('Y-m-d\TH:i', $saisie['date_debut']);
         $fin = DateTime::createFromFormat('Y-m-d\TH:i', $saisie['date_fin']);
         if (!$debut) {
@@ -80,7 +70,6 @@ class ReservationController {
             $erreurs['date_fin'] = 'La date de fin doit être après la date de début';
         }
 
-        // 3. Le motif est rempli
         if (strlen($saisie['motif']) < 3) {
             $erreurs['motif'] = 'Indiquez le motif (3 caractères minimum)';
         }
@@ -90,7 +79,7 @@ class ReservationController {
             return;
         }
 
-        // 4. Conflit : chaque véhicule est-il libre sur ce créneau ?
+        // Chaque véhicule doit être libre sur ce créneau
         $debutSql = $debut->format('Y-m-d H:i:s');
         $finSql = $fin->format('Y-m-d H:i:s');
         $conflits = [];
@@ -102,12 +91,11 @@ class ReservationController {
             return;
         }
 
-        // L'utilisateur vient du jeton, jamais du formulaire. Le prix vient de la base, jamais du formulaire.
+        // L'utilisateur et les prix viennent du serveur, pas du formulaire
         $id = $reservationModel->createReservation([$user['id_utilisateur'], $debutSql, $finSql, $saisie['motif']], $vehicules);
         Flight::redirect('/reservations/' . $id . '?msg=Demande envoyée, en attente de validation du gestionnaire');
     }
 
-    // Détail d'une réservation : en-tête, lignes, total, historique des statuts
     public function detail($id) {
         $user = Auth::exiger();
         $reservationModel = new ReservationModel(Flight::db());
@@ -117,7 +105,7 @@ class ReservationController {
         }
         $lignes = $reservationModel->getLignes($id);
 
-        // Véhicules qu'on peut encore ajouter : disponibles et pas déjà dans la réservation
+        // Véhicules disponibles qui ne sont pas déjà dans la réservation
         $ajoutables = [];
         if ($this->estModifiable($reservation)) {
             $dejaPris = array_column($lignes, 'id_vehicule');
@@ -146,7 +134,6 @@ class ReservationController {
         ]);
     }
 
-    // Ajouter un véhicule (une ligne) à une réservation en attente
     public function ajouterVehicule($id) {
         $user = Auth::exiger();
         $reservationModel = new ReservationModel(Flight::db());
@@ -170,7 +157,6 @@ class ReservationController {
             Flight::redirect($url . '?erreur=Ce véhicule est déjà dans la réservation');
             return;
         }
-        // Conflit avec une AUTRE réservation sur la même période
         $conflits = $reservationModel->getConflits($vehicule['id_vehicule'], $reservation['date_debut'], $reservation['date_fin'], $id);
         if (!empty($conflits)) {
             Flight::redirect($url . '?erreur=Le véhicule ' . $vehicule['immatriculation'] . ' est déjà réservé sur cette période');
@@ -181,7 +167,6 @@ class ReservationController {
         Flight::redirect($url . '?msg=Véhicule ajouté, total recalculé');
     }
 
-    // Retirer un véhicule (une ligne) d'une réservation en attente
     public function retirerVehicule($id, $idLigne) {
         $user = Auth::exiger();
         $reservationModel = new ReservationModel(Flight::db());
@@ -218,7 +203,6 @@ class ReservationController {
         ]);
     }
 
-    // Toutes les réservations (gestionnaire / admin)
     public function toutesReservations() {
         Auth::exiger(['gestionnaire', 'admin']);
         $reservationModel = new ReservationModel(Flight::db());
@@ -229,7 +213,6 @@ class ReservationController {
         ]);
     }
 
-    // Le gestionnaire accepte la demande
     public function valider($id) {
         Auth::exiger(['gestionnaire']);
         $retour = $this->urlRetour('/reservations');
@@ -248,7 +231,7 @@ class ReservationController {
             Flight::redirect($retour . '?erreur=La date de début est passée, la demande ne peut plus être validée');
             return;
         }
-        // Un véhicule a pu passer en maintenance depuis la demande
+        // Un véhicule a pu passer en maintenance entre-temps
         $vehiculeModel = new VehiculeModel(Flight::db());
         foreach ($reservationModel->getLignes($id) as $ligne) {
             $vehicule = $vehiculeModel->getVehiculeById($ligne['id_vehicule']);
@@ -262,7 +245,6 @@ class ReservationController {
         Flight::redirect($retour . '?msg=Réservation validée');
     }
 
-    // Le gestionnaire refuse la demande
     public function refuser($id) {
         Auth::exiger(['gestionnaire']);
         $retour = $this->urlRetour('/reservations');
@@ -298,7 +280,7 @@ class ReservationController {
         Flight::redirect($retour . '?msg=Réservation annulée');
     }
 
-    // Retour d'UN véhicule de la réservation : on saisit son kilométrage
+    // Retour d'un véhicule : on saisit son kilométrage
     public function rendreVehicule($id, $idLigne) {
         $user = Auth::exiger();
         $reservationModel = new ReservationModel(Flight::db());
@@ -335,10 +317,7 @@ class ReservationController {
         Flight::redirect($url . '?msg=' . ($terminee ? 'Tous les véhicules sont rendus, réservation terminée' : 'Véhicule ' . $vehicule['immatriculation'] . ' rendu'));
     }
 
-    // ---- Outils ----
-
-    // Charge la réservation et vérifie le droit d'y accéder :
-    // le demandeur, ou un gestionnaire / admin. Sinon 404 ou 403 (et renvoie null).
+    // Seuls le demandeur, le gestionnaire et l'admin ont accès à la réservation
     private function chargerReservation($reservationModel, $id, $user) {
         $reservation = $reservationModel->getReservationById($id);
         if (!$reservation) {
@@ -353,12 +332,12 @@ class ReservationController {
         return $reservation;
     }
 
-    // On peut ajouter / retirer des véhicules tant que la demande est en attente et pas commencée
+    // Modifiable tant qu'elle est en attente et pas commencée
     private function estModifiable($reservation) {
         return $reservation['statut'] === 'en_attente' && strtotime($reservation['date_debut']) > time();
     }
 
-    // Après une action, on revient sur la page d'origine (seulement des adresses connues)
+    // Page où revenir après l'action (seulement des adresses connues)
     private function urlRetour($defaut) {
         $retour = Flight::request()->data->retour ?? '';
         if ($retour === '/reservations' || $retour === '/mes-reservations' || preg_match('#^/reservations/\d+$#', $retour)) {

@@ -1,7 +1,7 @@
 <?php
 namespace app\models;
 
-// Chaque JWT créé est enregistré ici : à la déconnexion on le marque "révoqué".
+// Les JWT créés, pour pouvoir les révoquer à la déconnexion
 class JetonModel {
     private $db;
 
@@ -14,7 +14,6 @@ class JetonModel {
         $st->execute($data);
     }
 
-    // Le jeton est valide s'il existe, n'est pas révoqué et n'est pas expiré
     public function estValide($jeton) {
         $st = $this->db->prepare("SELECT COUNT(*) AS total FROM jeton WHERE valeur = ? AND est_revoque = FALSE AND date_expiration > datetime('now', 'localtime')");
         $st->execute([$jeton]);

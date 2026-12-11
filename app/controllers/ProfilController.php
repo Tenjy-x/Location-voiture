@@ -7,19 +7,16 @@ use Flight;
 
 class ProfilController {
 
-    // GET /profil
     public function afficher() {
         $user = Auth::exiger();
         $this->afficherPage($user, $user, [], []);
     }
 
-    // POST /profil : modifier le nom, le prénom et l'e-mail
     public function modifierInfos() {
         $user = Auth::exiger();
         $data = Flight::request()->data;
 
-        // Règle : aucun champ « role » n'est accepté dans une requête de profil.
-        // Le formulaire n'en envoie pas : s'il y en a un, la requête a été trafiquée.
+        // Le formulaire n'envoie jamais de rôle : s'il y en a un, on refuse
         if (isset($data->role)) {
             Flight::redirect('/profil?erreur=Le rôle ne peut pas être modifié depuis le profil');
             return;
@@ -50,12 +47,10 @@ class ProfilController {
             return;
         }
 
-        // On n'envoie au modèle QUE ces 4 valeurs : le rôle ne peut pas changer.
         $userModel->updateProfil([$saisie['nom'], $saisie['prenom'], $saisie['email'], $user['id_utilisateur']]);
         Flight::redirect('/profil?msg=Profil modifié');
     }
 
-    // POST /profil/mot-de-passe : changer le mot de passe (l'ancien est obligatoire)
     public function changerMotDePasse() {
         $user = Auth::exiger();
         $data = Flight::request()->data;

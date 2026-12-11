@@ -54,23 +54,18 @@ class UtilisateurModel {
         return $this->findById($this->db->lastInsertId());
     }
 
-    // ---- Profil ----
-
-    // L'e-mail est-il déjà pris par un AUTRE utilisateur ?
     public function emailPrisParAutre($email, $id) {
         $st = $this->db->prepare("SELECT COUNT(*) AS total FROM utilisateur WHERE email = ? AND id_utilisateur <> ?");
         $st->execute([$email, $id]);
         return $st->fetch()['total'] > 0;
     }
 
-    // $data = [nom, prenom, email, id_utilisateur]
-    // Le rôle n'est PAS dans cette requête : le profil ne peut jamais le changer.
+    // Pas de colonne role ici : le profil ne peut pas changer le rôle
     public function updateProfil($data) {
         $st = $this->db->prepare("UPDATE utilisateur SET nom = ?, prenom = ?, email = ? WHERE id_utilisateur = ?");
         $st->execute($data);
     }
 
-    // $data = [mot_de_passe_hache, id_utilisateur]
     public function updateMotDePasse($data) {
         $st = $this->db->prepare("UPDATE utilisateur SET mot_de_passe = ? WHERE id_utilisateur = ?");
         $st->execute($data);
