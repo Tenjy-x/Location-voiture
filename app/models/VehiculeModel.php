@@ -123,7 +123,7 @@ class VehiculeModel {
     }
 
     public function compterReservations($id) {
-        $st = $this->db->prepare("UPDATE vehicule SET deleted_at = datetime('now', 'localtime') WHERE id_vehicule = ?");
+        $st = $this->db->prepare("SELECT COUNT(*) AS total FROM ligne_reservation WHERE id_vehicule = ?");
         $st->execute([$id]);
         return (int) $st->fetch()['total'];
     }

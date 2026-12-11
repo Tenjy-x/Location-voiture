@@ -4,6 +4,7 @@
 
 PRAGMA foreign_keys = ON;
 
+DROP TABLE IF EXISTS audit_log;
 DROP TABLE IF EXISTS tentative_connexion;
 DROP TABLE IF EXISTS reinitialisation_mdp;
 DROP TABLE IF EXISTS jeton;
@@ -178,3 +179,19 @@ CREATE TABLE preference_utilisateur (
     date_modification TIMESTAMP DEFAULT (datetime('now', 'localtime')),
     FOREIGN KEY (id_utilisateur) REFERENCES utilisateur(id_utilisateur) ON DELETE CASCADE
 );
+
+-- Journal des actions sensibles (AuditLog)
+CREATE TABLE audit_log (
+    id_log INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_utilisateur INT NULL,             -- auteur de l'action, NULL si inconnu (ex : email inexistant)
+    action VARCHAR(50) NOT NULL,         -- code de l'action : 'connexion_echouee', 'changement_role'...
+    cible VARCHAR(255) NULL,             -- sur quoi/qui porte l'action (email, immatriculation...)
+    details TEXT NULL,                   -- complément lisible, sans secret
+    adresse_ip VARCHAR(255) NULL,
+    date_action TIMESTAMP DEFAULT (datetime('now', 'localtime')),
+    FOREIGN KEY (id_utilisateur) REFERENCES utilisateur(id_utilisateur) ON DELETE SET NULL
+);
+
+CREATE INDEX idx_audit_date ON audit_log(date_action);
+CREATE INDEX idx_audit_action ON audit_log(action);
+CREATE INDEX idx_audit_utilisateur ON audit_log(id_utilisateur);

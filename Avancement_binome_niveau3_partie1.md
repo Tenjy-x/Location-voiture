@@ -37,8 +37,8 @@
 | #   | Étape                                              | Statut   | Date de fin |
 | --- | -------------------------------------------------- | -------- | ----------- |
 | 1   | Mot de passe oublié                                | En cours | …           |
-| 2   | Vérification de l'adresse e-mail                   | À faire  | …           |
-| 3   | Journal des actions sensibles                      | À faire  | …           |
+| 2   | Vérification de l'adresse e-mail                   | En cours | …           |
+| 3   | Journal des actions sensibles                      | Terminé  | 2026-12-11  |
 | 4   | Historique des changements de statut des commandes | À faire  | …           |
 | 5   | Tests de sécurité de la partie 1                   | À faire  | …           |
 | 6   | Jalon de la partie 1                               | À faire  | …           |
@@ -71,23 +71,18 @@ Le lien permet de changer le mot de passe sans avoir l'ancien, donc c'est un peu
 
 ## Étape 2 : Vérification de l'adresse e-mail
 
-| Fonction                                                            | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-| ------------------------------------------------------------------- | ---- | ---- | -------------------------------------- |
-<<<<<<< HEAD
-| Champ de suivi de la vérification (par exemple `email_verified_at`) | [x]  | …    | …                                      |
-| Lien de vérification envoyé à l'inscription                         | [ ]  | …    | …                                      |
-=======
-| Champ de suivi de la vérification (par exemple `email_verified_at`) | [X]  | 4161   | …                                      |
-| Lien de vérification envoyé à l'inscription                         | [X]  | 4161    | …                                      |
->>>>>>> 2073833b3ef07600cfba908b95bfe067b140a354
-| Renvoi possible du lien                                             | [ ]  | …    | …                                      |
-| Accès limité tant que l'adresse n'est pas vérifiée                  | [X]  | 4161    | …                                      |
-| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [ ]  | …    | …                                      |
-| Ancienne adresse conservée jusqu'à la confirmation                  | [ ]  | …    | …                                      |
+| Fonction                                                            | Fait | Date       | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| ------------------------------------------------------------------- | ---- | ---------- | -------------------------------------- |
+| Champ de suivi de la vérification (`email_verifie_le`, `email_en_attente`) | [x]  | 2026-12-11 | 4161                                   |
+| Lien de vérification envoyé à l'inscription (simulé dans `app/mail.log`) | [x]  | 2026-12-11 | 4161                                   |
+| Renvoi possible du lien                                             | [ ]  | …          | …                                      |
+| Accès limité tant que l'adresse n'est pas vérifiée                  | [x]  | 2026-12-11 | 4161                                   |
+| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [ ]  | …          | …                                      |
+| Ancienne adresse conservée jusqu'à la confirmation                  | [ ]  | …          | …                                      |
 
 **Règle retenue pour l'accès avant vérification (fonctions bloquées ou non) et justification :**
 
-…
+Tant que `email_verifie_le` est vide, la connexion est refusée : aucune session n'est ouverte et toutes les fonctions sont donc bloquées, sauf la page de connexion et le lien de vérification. Cela évite qu'un compte créé avec l'adresse d'autrui serve à réserver des véhicules ou à recevoir des notifications, et oblige à prouver qu'on possède bien l'adresse. L'inscription ne connecte plus automatiquement l'utilisateur.
 
 ---
 
@@ -95,19 +90,27 @@ Le lien permet de changer le mot de passe sans avoir l'ancien, donc c'est un peu
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table `AuditLog` ajoutée au schéma | [ ] | … | … |
-| Connexions échouées enregistrées | [ ] | … | … |
-| Suppressions (logiques et définitives) enregistrées | [ ] | … | … |
-| Changements de rôle enregistrés | [ ] | … | … |
-| Écran `/admin/journal` réservé à l'administrateur | [ ] | … | … |
-| Liste paginée avec filtre par action, utilisateur et date | [ ] | … | … |
-| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [ ] | … | … |
+| Table `AuditLog` ajoutée au schéma | [x] | 2026-12-11 | 4161 |
+| Connexions échouées enregistrées | [x] | 2026-12-11 | 4161 |
+| Suppressions (logiques et définitives) enregistrées | [x] | 2026-12-11 | 4161 |
+| Changements de rôle enregistrés | [x] | 2026-12-11 | 4161 |
+| Écran `/admin/journal` réservé à l'administrateur | [x] | 2026-12-11 | 4161 |
+| Liste paginée avec filtre par action, utilisateur et date | [x] | 2026-12-11 | 4161 |
+| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [x] | 2026-12-11 | 4161 |
 
 **Liste des actions journalisées et justification de chacune :**
 
 | Action | Raison de la journaliser |
 |---|---|
-| … | … |
+| `connexion_echouee` | Repérer une attaque par force brute ou des identifiants erronés ; complète la limite de tentatives. |
+| `connexion_bloquee` | Tracer le moment où le seuil de tentatives est atteint, pour pouvoir réagir. |
+| `changement_role` | Une élévation de privilèges est sensible : il faut savoir qui a donné quel rôle et quand. |
+| `suppression_vehicule` (logique) | Vérifier qui a retiré un véhicule de la flotte sans perdre son historique. |
+| `suppression_definitive_vehicule` | Action irréversible : indispensable pour l'audit. |
+| `desactivation_utilisateur` | Savoir qui a retiré l'accès à un compte. |
+| `reactivation_utilisateur` | Tracer la remise en service d'un compte. |
+
+Le journal ne contient que l'auteur, le code de l'action, la cible, un détail lisible, l'adresse IP et la date : ni mot de passe, ni jeton, ni contenu de formulaire sensible.
 
 ---
 
@@ -142,7 +145,7 @@ Le lien permet de changer le mot de passe sans avoir l'ancien, donc c'est un peu
 | Jeton de réinitialisation déjà utilisé                | Refusé                                   | Ce lien est invalide ou a expire                                                                                  |
 | Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | Si un compte existe avec cette adresse, un lien de reinitialisation vient d'etre envoyé.                          |
 | Plusieurs demandes rapprochées                        | Limite appliquée                         | …                                                                                                                 |
-| Accès au journal avec un compte non administrateur    | Refus (403)                              | …                                                                                                                 |
+| Accès au journal avec un compte non administrateur    | Refus (403)                              | 403 constaté avec un compte employé ; l'administrateur voit la page (200)                                         |
 | Changement de statut non autorisé par un utilisateur  | Refus                                    | Un employé qui valide ou refuse une demande reçoit une 403. Annuler la réservation d'un autre donne aussi une 403 |
 
 **Autres tests réalisés :** …
@@ -157,7 +160,7 @@ Le lien permet de changer le mot de passe sans avoir l'ancien, donc c'est un peu
 - [ ] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
 
 **Adresse du dernier commit : …**
-
+26e7d930ff526edce1df2cd01bc49fb89e8aa5b7
 ---
 
 ## Usage de l'IA
@@ -170,10 +173,14 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | 1     | Claude        | Générer un jeton aléatoire stocké avec une date d'expiration                         |                                                                                                                                   |                                     |
 | 1     | Claude        | Envoi du lien de reinitialisation                                                    | Lecture de app/log/mail                                                                                                           |                                     |
 | 1     | Claude        | créer la page de saisie du nouveau mot de passe, puis rendre le jeton à usage unique | lien valide, faux jeton, confirmation différente, lien expiré, lien réutilisé, connexion avec l'ancien et le nouveau mot de passe |                                     |
+| 2     | copilote | Générer le lien de vérification à l'inscription, le modèle de jeton et le contrôleur de vérification | Inscription d'un compte test, lecture de app/mail.log, ouverture du lien, connexion refusée avant vérification puis acceptée après ; jeton réutilisé ou inexistant rejeté de |
+| 2     | copilote | Bloquer l'accès tant que l'adresse n'est pas vérifiée, connexion refusée avec un message dédié tant que email_verifie_le est NULL, ajout du contrôle dans LoginController::connexion, suppression de la connexion automatique après inscription |
+| 3     |copilote| Créer la table audit_log, le modèle, l'écran /admin/journal et journaliser les actions sensibles ,connexions échouées, changement de rôle, désactivation/réactivation, suppression logique et définitive ; journal 200 pour l'admin et 403 pour un employé ; filtres action/utilisateur/date et pagination testés ,ajout des codes d'action,
+| 3     |copilote| Vérifier qu'aucune donnée sensible n'est journalisée | Après des connexions échouées, `ELECT * FROM audit_log : aucun mot de passe ni jeton présent ,colonnes limitées à action, cible, détails, adresse IP et date |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
-…
+Pour la vérification d'e-mail, le code généré contenait hash('sha2560', ...) et une condition inversée if ($jeton) : un lien valide n'aurait jamais été accepté et un jeton vide aurait été traité comme valide.
 
 ---
 

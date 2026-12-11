@@ -1,6 +1,7 @@
 <?php
 namespace app\controllers;
 
+use app\models\AuditModel;
 use app\models\ReservationModel;
 use app\models\UtilisateurModel;
 use app\utils\Auth;
@@ -47,7 +48,22 @@ class AdminController {
             return;
         }
         $userModel = new UtilisateurModel(Flight::db());
+        $cible = $userModel->findByIdInclusInactif($id);
+        if (!$cible) {
+            Flight::notFound();
+            return;
+        }
         $userModel->updateRole([$role, $id]);
+
+        $auditModel = new AuditModel(Flight::db());
+        $auditModel->enregistrer(
+            $admin['id_utilisateur'],
+            'changement_role',
+            $cible['email'],
+            $cible['role'] . ' -> ' . $role,
+            Flight::request()->ip
+        );
+
         Flight::redirect('/admin/utilisateurs?msg=Rôle modifié');
     }
 
@@ -63,22 +79,43 @@ class AdminController {
             Flight::redirect('/admin/utilisateurs?erreur=Vous ne pouvez pas vous désactiver');
             return;
         }
-        if ($cible['role'] === 'admin' && $cible['est_actif'] && $userModel->compterAdminsActifs() <= 1) {
+        if ($cible['role'] === 'admin' && empty($cible['deleted_at']) && $userModel->compterAdminsActifs() <= 1) {
             Flight::redirect('/admin/utilisateurs?erreur=Impossible de désactiver le dernier admin actif');
             return;
         }
         $userModel->setActif($id);
+
+        $auditModel = new AuditModel(Flight::db());
+        $auditModel->enregistrer(
+            $admin['id_utilisateur'],
+            'desactivation_utilisateur',
+            $cible['email'],
+            $cible['prenom'] . ' ' . $cible['nom'],
+            Flight::request()->ip
+        );
+
         Flight::redirect('/admin/utilisateurs?msg=Utilisateur désactivé');
     }
 
     public function reactiver($id) {
-        Auth::exiger(['admin']);
+        $admin = Auth::exiger(['admin']);
         $userModel = new UtilisateurModel(Flight::db());
-        if (!$userModel->findByIdInclusInactif($id)) {
+        $cible = $userModel->findByIdInclusInactif($id);
+        if (!$cible) {
             Flight::notFound();
             return;
         }
         $userModel->restaurer($id);
+
+        $auditModel = new AuditModel(Flight::db());
+        $auditModel->enregistrer(
+            $admin['id_utilisateur'],
+            'reactivation_utilisateur',
+            $cible['email'],
+            $cible['prenom'] . ' ' . $cible['nom'],
+            Flight::request()->ip
+        );
+
         Flight::redirect('/admin/utilisateurs?msg=Utilisateur réactivé');
     }
 }
