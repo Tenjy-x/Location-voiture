@@ -67,7 +67,7 @@ class AdminController {
             Flight::redirect('/admin/utilisateurs?erreur=Impossible de désactiver le dernier admin actif');
             return;
         }
-        $userModel->setActif($id, false);
+        $userModel->setActif($id);
         Flight::redirect('/admin/utilisateurs?msg=Utilisateur désactivé');
     }
 
@@ -78,7 +78,7 @@ class AdminController {
             Flight::notFound();
             return;
         }
-        $userModel->setActif($id, true);
+        $userModel->restaurer($id);
         Flight::redirect('/admin/utilisateurs?msg=Utilisateur réactivé');
     }
 }
