@@ -22,7 +22,7 @@
 
 ## Prérequis : niveau 2 validé
 
-- [ ] Produits, commandes et lignes de commande fonctionnent, avec le total recalculé
+- [x] Produits, commandes et lignes de commande fonctionnent, avec le total recalculé
 - [x] Tri, recherche et filtres fonctionnent côté serveur
 - [ ] La suppression logique (`deleted_at`) fonctionne
 - [x] Le tableau de bord, le profil et les retours à l'utilisateur sont en place
@@ -47,15 +47,15 @@
 
 ## Étape 1 : Mot de passe oublié
 
-| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-|---|---|---|---|
-| Page de demande de réinitialisation | [ ] | … | … |
-| Jeton aléatoire stocké avec une date d'expiration | [ ] | … | … |
-| Lien de réinitialisation envoyé (envoi réel ou simulé) | [ ] | … | … |
-| Page de saisie du nouveau mot de passe | [ ] | … | … |
-| Jeton à usage unique, invalidé après emploi | [ ] | … | … |
-| Message identique que le compte existe ou non | [ ] | … | … |
-| Limite du nombre de demandes par adresse ou par période | [ ] | … | … |
+| Fonction                                                | Fait | Date       | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| ------------------------------------------------------- | ---- | ---------- | -------------------------------------- |
+| Page de demande de réinitialisation                     | [x]  | 2026-12-11 | 3920                                   |
+| Jeton aléatoire stocké avec une date d'expiration       | [x]  | …          | …                                      |
+| Lien de réinitialisation envoyé (envoi réel ou simulé)  | [ ]  | …          | …                                      |
+| Page de saisie du nouveau mot de passe                  | [ ]  | …          | …                                      |
+| Jeton à usage unique, invalidé après emploi             | [ ]  | …          | …                                      |
+| Message identique que le compte existe ou non           | [ ]  | …          | …                                      |
+| Limite du nombre de demandes par adresse ou par période | [ ]  | …          | …                                      |
 
 **Choix à justifier :**
 

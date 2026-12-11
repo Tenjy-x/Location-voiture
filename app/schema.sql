@@ -7,6 +7,7 @@
 PRAGMA foreign_keys = ON;
 
 DROP TABLE IF EXISTS tentative_connexion;
+DROP TABLE IF EXISTS reinitialisation_mdp;
 DROP TABLE IF EXISTS jeton;
 DROP TABLE IF EXISTS historique_kilometrage;
 DROP TABLE IF EXISTS historique_statut;
@@ -147,3 +148,13 @@ CREATE TABLE tentative_connexion(
 
 CREATE INDEX idx_tentative_email_ip ON tentative_connexion(email, adresse_ip);
 
+-- Mot de passe oublié : un jeton aléatoire par demande de réinitialisation
+CREATE TABLE reinitialisation_mdp (
+    id_reinitialisation INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_utilisateur INT NOT NULL,
+    jeton_hash VARCHAR(64) NOT NULL UNIQUE,   -- empreinte SHA-256 du jeton (le jeton lui-même n'est jamais stocké)
+    date_creation TIMESTAMP DEFAULT (datetime('now', 'localtime')),
+    date_expiration TIMESTAMP NOT NULL,       -- après cette date, le jeton ne marche plus
+    date_utilisation TIMESTAMP NULL,          -- rempli quand le jeton a servi (usage unique)
+    FOREIGN KEY (id_utilisateur) REFERENCES utilisateur(id_utilisateur) ON DELETE CASCADE
+);

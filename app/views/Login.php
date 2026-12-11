@@ -24,6 +24,7 @@
                 <div class="form-group">
                     <label for="password">Mot de passe</label>
                     <input type="password" class="form-control" id="password" name="password" required>
+                    <a href="/mot-de-passe-oublie" class="small">Mot de passe oublié ?</a>
                 </div>
                 <button type="submit" class="btn btn-primary btn-block">Se connecter</button>
                 <div>
