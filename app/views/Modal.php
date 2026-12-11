@@ -1,6 +1,7 @@
 <?php
 // Gabarit commun : sidebar + messages + la page $page
 use app\utils\Auth;
+use app\utils\Langue;
 
 $utilisateur = Auth::utilisateur();
 $msg = $_GET['msg'] ?? null;
@@ -28,11 +29,11 @@ function lien($url, $texte, $icone, $actif) {
 }
 ?>
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="<?= Langue::code() ?>">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Gestion de flotte</title>
+    <title><?= Langue::t('app.nom') ?></title>
     <link rel="stylesheet" href="/css/bootstrap.min.css">
     <link rel="stylesheet" href="/css/style.css">
 </head>
@@ -45,32 +46,32 @@ function lien($url, $texte, $icone, $actif) {
     ?>
     <div class="barre-mobile">
         <button type="button" onclick="document.querySelector('.sidebar').classList.toggle('ouverte')"><?= icone('menu') ?></button>
-        <strong>Gestion de flotte</strong>
+        <strong><?= Langue::t('app.nom') ?></strong>
     </div>
 
     <aside class="sidebar">
         <a href="/vehicules" class="sb-marque">
             <span class="sb-logo"><?= icone('vehicule') ?></span>
-            Gestion de flotte
+            <?= Langue::t('app.nom') ?>
         </a>
 
         <nav class="sb-nav">
-            <div class="sb-titre">Général</div>
+            <div class="sb-titre"><?= Langue::t('menu.general') ?></div>
             <?php if ($role === 'admin'): ?>
-                <?= lien('/tableau-de-bord', 'Tableau de bord', 'tableau', $chemin === '/tableau-de-bord') ?>
+                <?= lien('/tableau-de-bord', Langue::t('menu.tableau'), 'tableau', $chemin === '/tableau-de-bord') ?>
             <?php endif; ?>
-            <?= lien('/calendrier', 'Calendrier', 'calendrier', $chemin === '/calendrier') ?>
-            <?= lien('/vehicules', 'Véhicules', 'vehicule', $chemin === '/vehicules' || strpos($chemin, '/vehicules/') === 0) ?>
-            <?= lien('/mes-reservations', 'Mes réservations', 'reservations', $chemin === '/mes-reservations' || $chemin === '/reservations/nouvelle') ?>
+            <?= lien('/calendrier', Langue::t('menu.calendrier'), 'calendrier', $chemin === '/calendrier') ?>
+            <?= lien('/vehicules', Langue::t('menu.vehicules'), 'vehicule', $chemin === '/vehicules' || strpos($chemin, '/vehicules/') === 0) ?>
+            <?= lien('/mes-reservations', Langue::t('menu.mes_reservations'), 'reservations', $chemin === '/mes-reservations' || $chemin === '/reservations/nouvelle') ?>
 
             <?php if (in_array($role, ['gestionnaire', 'admin'])): ?>
-                <div class="sb-titre">Gestion</div>
-                <?= lien('/reservations', 'Toutes les réservations', 'liste', $chemin === '/reservations') ?>
-                <?= lien('/admin/utilisateurs', 'Utilisateurs', 'utilisateurs', strpos($chemin, '/admin/utilisateurs') === 0) ?>
+                <div class="sb-titre"><?= Langue::t('menu.gestion') ?></div>
+                <?= lien('/reservations', Langue::t('menu.toutes'), 'liste', $chemin === '/reservations') ?>
+                <?= lien('/admin/utilisateurs', Langue::t('menu.utilisateurs'), 'utilisateurs', strpos($chemin, '/admin/utilisateurs') === 0) ?>
             <?php endif; ?>
 
-            <div class="sb-titre">Compte</div>
-            <?= lien('/profil', 'Mon profil', 'profil', $chemin === '/profil') ?>
+            <div class="sb-titre"><?= Langue::t('menu.compte') ?></div>
+            <?= lien('/profil', Langue::t('menu.profil'), 'profil', $chemin === '/profil') ?>
         </nav>
 
         <div class="sb-pied">
@@ -81,7 +82,7 @@ function lien($url, $texte, $icone, $actif) {
                     <div class="sb-role"><?= htmlspecialchars($role) ?></div>
                 </div>
             </div>
-            <?= lien('/logout', 'Déconnexion', 'sortie', false) ?>
+            <?= lien('/logout', Langue::t('menu.deconnexion'), 'sortie', false) ?>
         </div>
     </aside>
 <?php endif; ?>

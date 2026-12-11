@@ -1,8 +1,10 @@
 <?php
 namespace app\controllers;
 
+use app\models\PreferenceModel;
 use app\models\UtilisateurModel;
 use app\utils\Auth;
+use app\utils\Langue;
 use Flight;
 
 class ProfilController {
@@ -85,14 +87,35 @@ class ProfilController {
         Flight::redirect('/profil?msg=Mot de passe modifié');
     }
 
+    public function modifierPreferences() {
+        $user = Auth::exiger();
+        $data = Flight::request()->data;
+
+        $langue = $data->langue ?? 'fr';
+        if (!in_array($langue, PreferenceModel::LANGUES)) {
+            Flight::redirect('/profil?erreur=Langue inconnue');
+            return;
+        }
+        // Une case décochée n'est pas envoyée du tout
+        $notifications = isset($data->notifications) ? 1 : 0;
+
+        $preferenceModel = new PreferenceModel(Flight::db());
+        $preferenceModel->enregistrer($user['id_utilisateur'], $langue, $notifications);
+
+        Langue::charger($langue);
+        Flight::redirect('/profil?msg=' . urlencode(Langue::t('msg.preferences')));
+    }
+
     private function afficherPage($user, $saisie, $erreursInfos, $erreursMdp) {
+        $preferenceModel = new PreferenceModel(Flight::db());
         Flight::render('Modal', [
+            'preferences'  => $preferenceModel->get($user['id_utilisateur']),
             'page'         => 'Profil',
             'user'         => $user,
             'saisie'       => $saisie,
             'erreursInfos' => $erreursInfos,
             'erreursMdp'   => $erreursMdp,
-            'filAriane'    => [['label' => 'Mon profil']],
+            'filAriane'    => [['label' => Langue::t('menu.profil')]],
         ]);
     }
 }

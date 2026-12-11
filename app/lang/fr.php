@@ -1,0 +1,35 @@
+<?php
+return [
+    'app.nom'                => 'Gestion de flotte',
+    'menu.general'           => 'Général',
+    'menu.tableau'           => 'Tableau de bord',
+    'menu.calendrier'        => 'Calendrier',
+    'menu.vehicules'         => 'Véhicules',
+    'menu.mes_reservations'  => 'Mes réservations',
+    'menu.gestion'           => 'Gestion',
+    'menu.toutes'            => 'Toutes les réservations',
+    'menu.utilisateurs'      => 'Utilisateurs',
+    'menu.compte'            => 'Compte',
+    'menu.profil'            => 'Mon profil',
+    'menu.deconnexion'       => 'Déconnexion',
+
+    'profil.titre'           => 'Mon profil',
+    'profil.infos'           => 'Mes informations',
+    'profil.nom'             => 'Nom',
+    'profil.prenom'          => 'Prénom',
+    'profil.email'           => 'E-mail',
+    'profil.role'            => 'Rôle',
+    'profil.role_aide'       => 'Seul un administrateur peut changer le rôle.',
+    'profil.mdp'             => 'Changer le mot de passe',
+    'profil.ancien'          => 'Ancien mot de passe',
+    'profil.nouveau'         => 'Nouveau mot de passe',
+    'profil.confirmation'    => 'Confirmer le nouveau mot de passe',
+    'profil.preferences'     => 'Préférences',
+    'profil.langue'          => 'Langue',
+    'profil.notifications'   => 'Recevoir un e-mail quand ma réservation est validée ou refusée',
+
+    'bouton.enregistrer'     => 'Enregistrer',
+    'bouton.changer_mdp'     => 'Changer le mot de passe',
+
+    'msg.preferences'        => 'Préférences enregistrées',
+];

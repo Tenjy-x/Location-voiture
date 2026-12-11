@@ -16,6 +16,7 @@ DROP TABLE IF EXISTS statut_reservation;
 DROP TABLE IF EXISTS vehicule;
 DROP TABLE IF EXISTS type_vehicule;
 DROP TABLE IF EXISTS utilisateur;
+DROP TABLE IF EXISTS preference_utilisateur;
 
 CREATE TABLE utilisateur (
     id_utilisateur INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -167,5 +168,13 @@ CREATE TABLE verification_email(
     jeton_hash VARCHAR(64) NOT NULL UNIQUE,
     date_expiration TIMESTAMP NOT NULL,
     date_utilisation TIMESTAMP NULL,
+    FOREIGN KEY (id_utilisateur) REFERENCES utilisateur(id_utilisateur) ON DELETE CASCADE
+);
+
+CREATE TABLE preference_utilisateur (
+    id_utilisateur INTEGER PRIMARY KEY, 
+    langue VARCHAR(2) NOT NULL DEFAULT 'fr' CHECK (langue IN ('fr', 'en')),
+    notifications INTEGER NOT NULL DEFAULT 1,  -- 1 = oui, 0 = non
+    date_modification TIMESTAMP DEFAULT (datetime('now', 'localtime')),
     FOREIGN KEY (id_utilisateur) REFERENCES utilisateur(id_utilisateur) ON DELETE CASCADE
 );

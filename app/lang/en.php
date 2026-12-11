@@ -1,0 +1,35 @@
+<?php
+return [
+    'app.nom'                => 'Fleet management',
+    'menu.general'           => 'General',
+    'menu.tableau'           => 'Dashboard',
+    'menu.calendrier'        => 'Calendar',
+    'menu.vehicules'         => 'Vehicles',
+    'menu.mes_reservations'  => 'My bookings',
+    'menu.gestion'           => 'Management',
+    'menu.toutes'            => 'All bookings',
+    'menu.utilisateurs'      => 'Users',
+    'menu.compte'            => 'Account',
+    'menu.profil'            => 'My profile',
+    'menu.deconnexion'       => 'Log out',
+
+    'profil.titre'           => 'My profile',
+    'profil.infos'           => 'My information',
+    'profil.nom'             => 'Last name',
+    'profil.prenom'          => 'First name',
+    'profil.email'           => 'E-mail',
+    'profil.role'            => 'Role',
+    'profil.role_aide'       => 'Only an administrator can change the role.',
+    'profil.mdp'             => 'Change password',
+    'profil.ancien'          => 'Current password',
+    'profil.nouveau'         => 'New password',
+    'profil.confirmation'    => 'Confirm new password',
+    'profil.preferences'     => 'Preferences',
+    'profil.langue'          => 'Language',
+    'profil.notifications'   => 'Receive an e-mail when my booking is approved or refused',
+
+    'bouton.enregistrer'     => 'Save',
+    'bouton.changer_mdp'     => 'Change password',
+
+    'msg.preferences'        => 'Preferences saved',
+];

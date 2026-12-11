@@ -79,6 +79,7 @@ $router->group('', function (Router $router) use ($app) {
 	$router->get('/profil', [ProfilController::class, 'afficher']);
 	$router->post('/profil', [ProfilController::class, 'modifierInfos']);
 	$router->post('/profil/mot-de-passe', [ProfilController::class, 'changerMotDePasse']);
+	$router->post('/profil/preferences', [ProfilController::class, 'modifierPreferences']);
 
 	// Calendrier
 	$router->get('/calendrier', [CalendrierController::class, 'afficher']);

@@ -2,6 +2,7 @@
 namespace app\utils;
 
 use app\models\JetonModel;
+use app\models\PreferenceModel;
 use app\models\UtilisateurModel;
 use Flight;
 
@@ -30,7 +31,14 @@ class Auth {
             return null;
         }
         $userModel = new UtilisateurModel(Flight::db());
-        return $userModel->findById($donnees['id']); // le rôle vient de la base
+        $user = $userModel->findById($donnees['id']); // le rôle vient de la base
+
+        // La langue vient aussi de la base : on la retrouve sur n'importe quel navigateur
+        if ($user) {
+            $preferenceModel = new PreferenceModel(Flight::db());
+            Langue::charger($preferenceModel->get($user['id_utilisateur'])['langue']);
+        }
+        return $user;
     }
 
     public static function deconnecter() {

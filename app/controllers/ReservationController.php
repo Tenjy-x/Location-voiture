@@ -1,9 +1,11 @@
 <?php
 namespace app\controllers;
 
+use app\models\PreferenceModel;
 use app\models\ReservationModel;
 use app\models\VehiculeModel;
 use app\utils\Auth;
+use app\utils\Mail;
 use DateTime;
 use Flight;
 
@@ -242,6 +244,7 @@ class ReservationController {
         }
 
         $reservationModel->valider($id, $user['id_utilisateur']);
+        $this->notifier($reservation, 'validée');
         Flight::redirect($retour . '?msg=Réservation validée');
     }
 
@@ -261,7 +264,23 @@ class ReservationController {
         }
 
         $reservationModel->refuser($id, $user['id_utilisateur']);
+        $this->notifier($reservation, 'refusée');
         Flight::redirect($retour . '?msg=Réservation refusée');
+    }
+
+    // Mail au demandeur, seulement s'il a gardé les notifications
+    private function notifier($reservation, $decision) {
+        $preferenceModel = new PreferenceModel(Flight::db());
+        if (!$preferenceModel->get($reservation['id_utilisateur'])['notifications']) {
+            return;
+        }
+        Mail::envoyer(
+            $reservation['email'],
+            'Votre réservation n°' . $reservation['id_reservation'] . ' a été ' . $decision,
+            "Bonjour " . $reservation['prenom'] . ",\n\n"
+            . "Votre réservation du " . $reservation['date_debut'] . " au " . $reservation['date_fin'] . " a été " . $decision . ".\n"
+            . "Vous pouvez désactiver ces e-mails dans Mon profil > Préférences."
+        );
     }
 
     public function annuler($id) {
