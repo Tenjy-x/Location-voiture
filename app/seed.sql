@@ -69,3 +69,9 @@ SELECT id_reservation, NULL, id_statut, id_utilisateur, date_reservation FROM re
 INSERT INTO historique_kilometrage (id_vehicule, kilometrage, date_releve, id_reservation) VALUES
 (1, 12000, '2026-12-01 17:00:00', 1);
 
+-- Exemples de journal (données de démonstration)
+INSERT INTO audit_log (id_utilisateur, action, cible, details, adresse_ip, date_action) VALUES
+(1, 'changement_role', 'gestionnaire@flotte.mg', 'employe -> gestionnaire', '192.168.1.10', '2026-12-08 09:15:00'),
+(NULL, 'connexion_echouee', 'inconnu@flotte.mg', 'Mot de passe incorrect', '192.168.1.20', '2026-12-09 18:42:00'),
+(1, 'connexion_echouee', 'employe@flotte.mg', 'Mot de passe incorrect', '192.168.1.10', '2026-12-10 08:05:00');
+

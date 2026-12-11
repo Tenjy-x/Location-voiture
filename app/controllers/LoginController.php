@@ -1,6 +1,7 @@
 <?php
 namespace app\controllers;
 
+use app\models\AuditModel;
 use app\models\UtilisateurModel;
 use app\models\TentativeModel;
 use app\models\VerificationEmailModel;
@@ -30,7 +31,10 @@ class LoginController {
         $tentativeModel = new TentativeModel(Flight::db());
         $tentativeModel->purger();
 
+        $auditModel = new AuditModel(Flight::db());
+
         if ($tentativeModel->compterEchecsRecents($email, $ip) >= 5) {
+            $auditModel->enregistrer(null, 'connexion_bloquee', $email, 'Trop de tentatives échouées', $ip);
             Flight::render('Login', ['email' => $email, 'error' => 'Trop de tentatives. Reessayez dans 1 minutes', 'msg' => null, 'erreur' => null]);
             return;
         }
@@ -40,6 +44,10 @@ class LoginController {
         // Même message dans les deux cas, on ne dit pas ce qui est faux
         if (!$user || !password_verify($password, $user['mot_de_passe'])) {
             $tentativeModel->enregistrer($email, $ip, false);
+            // On journalise l'échec sans jamais écrire le mot de passe
+            $details = $user ? 'Mot de passe incorrect' : 'Adresse e-mail inconnue';
+            $idAuteur = $user ? $user['id_utilisateur'] : null;
+            $auditModel->enregistrer($idAuteur, 'connexion_echouee', $email, $details, $ip);
             Flight::render('Login', ['email' => $email, 'error' => 'Email ou mot de passe incorrect', 'msg' => null, 'erreur' => null]);
             return;
         }

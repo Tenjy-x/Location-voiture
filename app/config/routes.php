@@ -2,6 +2,7 @@
 
 use app\controllers\AdminController;
 use app\controllers\CalendrierController;
+use app\controllers\JournalController;
 use app\controllers\LoginController;
 use app\controllers\MotDePasseController;
 use app\controllers\VerificationEmailController;
@@ -36,7 +37,6 @@ $router->group('', function (Router $router) use ($app) {
 	$router->post('/login', [LoginController::class, 'connexion']);
 	$router->post('/inscription', [LoginController::class, 'inscription']);
 	$router->get('/inscription-page', [LoginController::class, 'inscriptionPage']);
-	$router->get('/verification-email', [VerificationEmailController::class, 'verifier']);
 
 
 	// Mot de passe oublié
@@ -89,6 +89,7 @@ $router->group('', function (Router $router) use ($app) {
 	$router->post('/admin/utilisateurs/@id:[0-9]+/role', [AdminController::class, 'changerRole']);
 	$router->post('/admin/utilisateurs/@id:[0-9]+/desactiver', [AdminController::class, 'desactiver']);
 	$router->post('/admin/utilisateurs/@id:[0-9]+/reactiver', [AdminController::class, 'reactiver']);
+	$router->get('/admin/journal', [JournalController::class, 'afficher']);
 
 }, [SecurityHeadersMiddleware::class]);
 

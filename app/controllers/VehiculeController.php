@@ -1,6 +1,7 @@
 <?php
 namespace app\controllers;
 
+use app\models\AuditModel;
 use app\models\ReservationModel;
 use app\models\TypeVehiculeModel;
 use app\models\VehiculeModel;
@@ -162,7 +163,7 @@ class VehiculeController {
 
     // On désactive le véhicule, son historique reste
     public function supprimer($id) {
-        Auth::exiger(['gestionnaire', 'admin']);
+        $acteur = Auth::exiger(['gestionnaire', 'admin']);
         $vehiculeModel = new VehiculeModel(Flight::db());
         $vehicule = $vehiculeModel->getVehiculeById($id);
         if (!$vehicule) {
@@ -174,6 +175,16 @@ class VehiculeController {
             return;
         }
         $vehiculeModel->desactiver($id);
+
+        $auditModel = new AuditModel(Flight::db());
+        $auditModel->enregistrer(
+            $acteur['id_utilisateur'],
+            'suppression_vehicule',
+            $vehicule['immatriculation'],
+            $vehicule['marque'] . ' ' . $vehicule['modele'],
+            Flight::request()->ip
+        );
+
         Flight::redirect('/vehicules?msg=Véhicule supprimé');
     }
 
@@ -190,7 +201,7 @@ class VehiculeController {
 
     // Impossible s'il a des réservations
     public function supprimerDefinitivement($id) {
-        Auth::exiger(['admin']);
+        $acteur = Auth::exiger(['admin']);
         $vehiculeModel = new VehiculeModel(Flight::db());
         $vehicule = $vehiculeModel->getVehiculeById($id);
         if (!$vehicule) {
@@ -202,6 +213,16 @@ class VehiculeController {
             return;
         }
         $vehiculeModel->supprimerDefinitivement($id);
+
+        $auditModel = new AuditModel(Flight::db());
+        $auditModel->enregistrer(
+            $acteur['id_utilisateur'],
+            'suppression_definitive_vehicule',
+            $vehicule['immatriculation'],
+            $vehicule['marque'] . ' ' . $vehicule['modele'],
+            Flight::request()->ip
+        );
+
         Flight::redirect('/vehicules?msg=Véhicule supprimé définitivement');
     }
 
