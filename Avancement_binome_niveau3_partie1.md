@@ -160,7 +160,7 @@ Le journal ne contient que l'auteur, le code de l'action, la cible, un détail l
 - [ ] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
 
 **Adresse du dernier commit : …**
-
+26e7d930ff526edce1df2cd01bc49fb89e8aa5b7
 ---
 
 ## Usage de l'IA
