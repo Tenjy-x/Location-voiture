@@ -12,8 +12,12 @@
         <div class="bg-white p-5 rounded shadow">
             <h3 class="text-center mb-4">Connexion</h3>
 
-            <?php if (!empty($error)): ?>
-                <div class="alert alert-danger"><?= htmlspecialchars($error) ?></div>
+            <?php $erreurAffichee = $erreur ?? $error ?? null; ?>
+            <?php if (!empty($msg)): ?>
+                <div class="alert alert-success"><?= htmlspecialchars($msg) ?></div>
+            <?php endif; ?>
+            <?php if (!empty($erreurAffichee)): ?>
+                <div class="alert alert-danger"><?= htmlspecialchars($erreurAffichee) ?></div>
             <?php endif; ?>
 
             <form action="/login" method="POST">

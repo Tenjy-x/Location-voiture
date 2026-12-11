@@ -12,18 +12,21 @@
     <div class="col-md-5">
         <div class="bg-white p-5 rounded shadow">
             <h3 class="text-center mb-4">Inscription</h3>
+            <?php if (!empty($erreur)): ?>
+                <div class="alert alert-danger"><?= htmlspecialchars($erreur) ?></div>
+            <?php endif; ?>
             <form action="/inscription" method="POST">
                 <div class="form-group">
                     <label for="nom">Nom</label>
-                    <input type="text" class="form-control" id="nom" name="nom" required>
+                    <input type="text" class="form-control" id="nom" name="nom" value="<?= htmlspecialchars($nom ?? '') ?>" required>
                 </div>
                 <div class="form-group">
                     <label for="prenom">Prenom</label>
-                    <input type="text" class="form-control" id="prenom" name="prenom" required>
+                    <input type="text" class="form-control" id="prenom" name="prenom" value="<?= htmlspecialchars($prenom ?? '') ?>" required>
                 </div>
                 <div class="form-group">
                     <label for="email">Email</label>
-                    <input type="email" class="form-control" id="email" name="email" required>
+                    <input type="email" class="form-control" id="email" name="email" value="<?= htmlspecialchars($email ?? '') ?>" required>
                 </div>
                 <div class="form-group">
                     <label for="password">Mot de passe</label>

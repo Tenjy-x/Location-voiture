@@ -56,7 +56,7 @@ class UtilisateurModel {
     public function createUser($data) {
         $st = $this->db->prepare("INSERT INTO utilisateur(nom, prenom, email, mot_de_passe) VALUES (?,?,?,?)");
         $st->execute($data);
-        return $this->findById($this->db->lastInsertId());
+        return $this->findByIdInclusInactif($this->db->lastInsertId());
     }
 
     public function emailPrisParAutre($email, $id) {
@@ -74,5 +74,10 @@ class UtilisateurModel {
     public function updateMotDePasse($data) {
         $st = $this->db->prepare("UPDATE utilisateur SET mot_de_passe = ? WHERE id_utilisateur = ?");
         $st->execute($data);
+    }
+
+    public function marquerEmailVerifie($id, $email){
+        $st = $this->db->prepare("UPDATE utilisateur SET email = ?, email_verifie_le = datetime('now', 'localtime'), email_en_attente = NULL WHERE id_utilisateur = ?");
+        $st->execute([$email, $id]);
     }
 }

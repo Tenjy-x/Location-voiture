@@ -73,4 +73,6 @@ return [
 	// Secret pour signer les JWT (ne jamais le mettre dans le code)
 	'jwt_secret' => '3d9071c09a8e548c73acedbf2a218a52f9be266a52046c87c86d4038096db5ee',
 	'jwt_duree'  => 7200, // 2 heures
+	'base_url'   => 'http://localhost:8080',
+	'mail_from'  => 'no-reply@flotte.mg',
 ];

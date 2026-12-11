@@ -25,7 +25,9 @@ CREATE TABLE utilisateur (
     mot_de_passe VARCHAR(255) NOT NULL,
     role VARCHAR(20) NOT NULL DEFAULT 'employe',   -- 'employe', 'gestionnaire', 'admin'
     date_inscription TIMESTAMP DEFAULT (datetime('now', 'localtime')),
-    deleted_at TIMESTAMP NULL                      
+    deleted_at TIMESTAMP NULL,
+    email_verifie_le TIMESTAMP NULL,
+    email_en_attente VARCHAR(255) DEFAULT NULL                      
 );
 
 -- Jetons JWT, gardés pour pouvoir les invalider à la déconnexion
@@ -150,6 +152,19 @@ CREATE TABLE reinitialisation_mdp (
     id_utilisateur INT NOT NULL,
     jeton_hash VARCHAR(64) NOT NULL UNIQUE,   -- hash du jeton, pas le jeton
     date_creation TIMESTAMP DEFAULT (datetime('now', 'localtime')),
+    date_expiration TIMESTAMP NOT NULL,
+    date_utilisation TIMESTAMP NULL,
+    FOREIGN KEY (id_utilisateur) REFERENCES utilisateur(id_utilisateur) ON DELETE CASCADE
+);
+
+
+--Table de verification d'email
+
+CREATE TABLE verification_email(
+    id_verification INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_utilisateur INT NOT NULL,
+    email_cible VARCHAR(255) NOT NULL,
+    jeton_hash VARCHAR(64) NOT NULL UNIQUE,
     date_expiration TIMESTAMP NOT NULL,
     date_utilisation TIMESTAMP NULL,
     FOREIGN KEY (id_utilisateur) REFERENCES utilisateur(id_utilisateur) ON DELETE CASCADE
