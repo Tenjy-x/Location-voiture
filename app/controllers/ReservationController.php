@@ -7,6 +7,10 @@ use app\utils\Auth;
 use DateTime;
 use Flight;
 
+/*
+ * Une réservation = une COMMANDE qui contient un ou plusieurs véhicules (les lignes).
+ * Le total est la somme des lignes : il est recalculé par le modèle à chaque ajout ou retrait.
+ */
 class ReservationController {
 
     public function formulaire() {
@@ -15,38 +19,51 @@ class ReservationController {
         // Valeurs par défaut : demain de 8h à 17h (ou le jour cliqué dans le calendrier)
         $jour = $query->jour ?? date('Y-m-d', strtotime('+1 day'));
         $saisie = [
-            'id_vehicule' => $query->vehicule ?? '',
-            'date_debut'  => $jour . 'T08:00',
-            'date_fin'    => $jour . 'T17:00',
-            'motif'       => '',
+            'vehicules'  => isset($query->vehicule) ? [(int) $query->vehicule] : [],
+            'date_debut' => $jour . 'T08:00',
+            'date_fin'   => $jour . 'T17:00',
+            'motif'      => '',
         ];
         $this->afficherFormulaire($saisie, [], []);
     }
 
     /*
-     * Création d'une réservation avec validation et
-     * DÉTECTION DE CONFLIT DE DATES CÔTÉ SERVEUR
+     * Création d'une réservation (en-tête + une ligne par véhicule coché)
+     * avec DÉTECTION DE CONFLIT CÔTÉ SERVEUR pour chaque véhicule.
      */
     public function creer() {
         $user = Auth::exiger();
         $data = Flight::request()->data;
+
+        // Les véhicules cochés arrivent dans un tableau : vehicules[]=1&vehicules[]=5
+        $ids = is_array($data->vehicules) ? $data->vehicules : [];
+        $ids = array_values(array_unique(array_map('intval', $ids)));
+
         $saisie = [
-            'id_vehicule' => $data->id_vehicule ?? '',
-            'date_debut'  => $data->date_debut ?? '',
-            'date_fin'    => $data->date_fin ?? '',
-            'motif'       => trim($data->motif ?? ''),
+            'vehicules'  => $ids,
+            'date_debut' => $data->date_debut ?? '',
+            'date_fin'   => $data->date_fin ?? '',
+            'motif'      => trim($data->motif ?? ''),
         ];
 
         $vehiculeModel = new VehiculeModel(Flight::db());
         $reservationModel = new ReservationModel(Flight::db());
         $erreurs = [];
 
-        // 1. Le véhicule existe et est disponible
-        $vehicule = $vehiculeModel->getVehiculeById($saisie['id_vehicule']);
-        if (!$vehicule) {
-            $erreurs['id_vehicule'] = 'Choisissez un véhicule';
-        } elseif ($vehicule['statut'] !== 'disponible') {
-            $erreurs['id_vehicule'] = 'Ce véhicule est en maintenance';
+        // 1. Au moins un véhicule, et chacun existe et n'est pas en maintenance
+        $vehicules = [];
+        if (empty($ids)) {
+            $erreurs['vehicules'] = 'Choisissez au moins un véhicule';
+        }
+        foreach ($ids as $idVehicule) {
+            $vehicule = $vehiculeModel->getVehiculeById($idVehicule);
+            if (!$vehicule) {
+                $erreurs['vehicules'] = 'Un des véhicules choisis n\'existe pas';
+            } elseif ($vehicule['statut'] !== 'disponible') {
+                $erreurs['vehicules'] = 'Le véhicule ' . $vehicule['immatriculation'] . ' est en maintenance';
+            } else {
+                $vehicules[] = $vehicule;
+            }
         }
 
         // 2. Les dates sont valides
@@ -73,18 +90,122 @@ class ReservationController {
             return;
         }
 
-        // 4. Conflit : le véhicule est-il déjà réservé sur ce créneau ?
+        // 4. Conflit : chaque véhicule est-il libre sur ce créneau ?
         $debutSql = $debut->format('Y-m-d H:i:s');
         $finSql = $fin->format('Y-m-d H:i:s');
-        $conflits = $reservationModel->getConflits($vehicule['id_vehicule'], $debutSql, $finSql);
+        $conflits = [];
+        foreach ($vehicules as $vehicule) {
+            $conflits = array_merge($conflits, $reservationModel->getConflits($vehicule['id_vehicule'], $debutSql, $finSql));
+        }
         if (!empty($conflits)) {
             $this->afficherFormulaire($saisie, [], $conflits);
             return;
         }
 
-        // L'utilisateur vient du jeton, jamais du formulaire
-        $reservationModel->createReservation([$vehicule['id_vehicule'], $user['id_utilisateur'], $debutSql, $finSql, $saisie['motif']]);
-        Flight::redirect('/mes-reservations?msg=Demande envoyée, en attente de validation du gestionnaire');
+        // L'utilisateur vient du jeton, jamais du formulaire. Le prix vient de la base, jamais du formulaire.
+        $id = $reservationModel->createReservation([$user['id_utilisateur'], $debutSql, $finSql, $saisie['motif']], $vehicules);
+        Flight::redirect('/reservations/' . $id . '?msg=Demande envoyée, en attente de validation du gestionnaire');
+    }
+
+    // Détail d'une réservation : en-tête, lignes, total, historique des statuts
+    public function detail($id) {
+        $user = Auth::exiger();
+        $reservationModel = new ReservationModel(Flight::db());
+        $reservation = $this->chargerReservation($reservationModel, $id, $user);
+        if (!$reservation) {
+            return;
+        }
+        $lignes = $reservationModel->getLignes($id);
+
+        // Véhicules qu'on peut encore ajouter : disponibles et pas déjà dans la réservation
+        $ajoutables = [];
+        if ($this->estModifiable($reservation)) {
+            $dejaPris = array_column($lignes, 'id_vehicule');
+            $vehiculeModel = new VehiculeModel(Flight::db());
+            foreach ($vehiculeModel->getVehiculesDisponibles() as $v) {
+                if (!in_array($v['id_vehicule'], $dejaPris)) {
+                    $ajoutables[] = $v;
+                }
+            }
+        }
+
+        $estGestion = in_array($user['role'], ['gestionnaire', 'admin']);
+        Flight::render('Modal', [
+            'page'        => 'ReservationDetail',
+            'reservation' => $reservation,
+            'lignes'      => $lignes,
+            'ajoutables'  => $ajoutables,
+            'modifiable'  => $this->estModifiable($reservation),
+            'historique'  => $reservationModel->getHistoriqueStatut($id),
+            'filAriane'   => [
+                $estGestion
+                    ? ['label' => 'Toutes les réservations', 'url' => '/reservations']
+                    : ['label' => 'Mes réservations', 'url' => '/mes-reservations'],
+                ['label' => 'Réservation n°' . $id],
+            ],
+        ]);
+    }
+
+    // Ajouter un véhicule (une ligne) à une réservation en attente
+    public function ajouterVehicule($id) {
+        $user = Auth::exiger();
+        $reservationModel = new ReservationModel(Flight::db());
+        $reservation = $this->chargerReservation($reservationModel, $id, $user);
+        if (!$reservation) {
+            return;
+        }
+        $url = '/reservations/' . $id;
+        if (!$this->estModifiable($reservation)) {
+            Flight::redirect($url . '?erreur=Cette réservation ne peut plus être modifiée');
+            return;
+        }
+
+        $vehiculeModel = new VehiculeModel(Flight::db());
+        $vehicule = $vehiculeModel->getVehiculeById(Flight::request()->data->id_vehicule ?? 0);
+        if (!$vehicule || $vehicule['statut'] !== 'disponible') {
+            Flight::redirect($url . '?erreur=Choisissez un véhicule disponible');
+            return;
+        }
+        if (in_array($vehicule['id_vehicule'], array_column($reservationModel->getLignes($id), 'id_vehicule'))) {
+            Flight::redirect($url . '?erreur=Ce véhicule est déjà dans la réservation');
+            return;
+        }
+        // Conflit avec une AUTRE réservation sur la même période
+        $conflits = $reservationModel->getConflits($vehicule['id_vehicule'], $reservation['date_debut'], $reservation['date_fin'], $id);
+        if (!empty($conflits)) {
+            Flight::redirect($url . '?erreur=Le véhicule ' . $vehicule['immatriculation'] . ' est déjà réservé sur cette période');
+            return;
+        }
+
+        $reservationModel->ajouterLigne($reservation, $vehicule);
+        Flight::redirect($url . '?msg=Véhicule ajouté, total recalculé');
+    }
+
+    // Retirer un véhicule (une ligne) d'une réservation en attente
+    public function retirerVehicule($id, $idLigne) {
+        $user = Auth::exiger();
+        $reservationModel = new ReservationModel(Flight::db());
+        $reservation = $this->chargerReservation($reservationModel, $id, $user);
+        if (!$reservation) {
+            return;
+        }
+        $url = '/reservations/' . $id;
+        $ligne = $reservationModel->getLigneById($idLigne);
+        if (!$ligne || $ligne['id_reservation'] != $id) {
+            Flight::notFound();
+            return;
+        }
+        if (!$this->estModifiable($reservation)) {
+            Flight::redirect($url . '?erreur=Cette réservation ne peut plus être modifiée');
+            return;
+        }
+        if (count($reservationModel->getLignes($id)) <= 1) {
+            Flight::redirect($url . '?erreur=Une réservation doit garder au moins un véhicule : annulez-la plutôt');
+            return;
+        }
+
+        $reservationModel->retirerLigne($idLigne, $id);
+        Flight::redirect($url . '?msg=Véhicule retiré, total recalculé');
     }
 
     public function mesReservations() {
@@ -108,59 +229,10 @@ class ReservationController {
         ]);
     }
 
-    //gestionnaire accepte la demande
-
+    // Le gestionnaire accepte la demande
     public function valider($id) {
         Auth::exiger(['gestionnaire']);
-        $reservationModel = new ReservationModel(Flight::db());
-        $reservation = $reservationModel->getReservationById($id);
-
-        if(!$reservation) {
-            Flight::notFound();
-            return;
-        }
-        if($reservation['statut'] !== 'en_attente') {
-            Flight::redirect('/reservations?erreur=Cette demande a déja été traité');
-            return;
-        }
-
-        if(strtotime($reservation['date_debut']) <= time()) {
-            Flight::redirect('/reservation?erreur=La date de début est passée , la demande ne peut plus être validée');
-            return;
-        }
-
-        $reservationModel->valider($id);
-        Flight::redirect('/reservations?msg=éservation validée');
-    }
-
-    // gestionnaire refuse la demande
-    public function refuser($id) {
-        Auth::exiger(['gestionnaire']);
-        $reservationModel = new ReservationModel(Flight::db());
-        $reservation = $reservationModel->getReservationById($id);
-
-        if(!$reservation) {
-            Flight::notFound();
-            return;
-        }
-        if($reservation['statut'] !== 'en_attente') {
-            Flight::redirect('/reservations?erreur=Cette demande a déja été traité');
-            return;
-        }
-
-        $reservationModel->refuser($id);
-        Flight::redirect('/reservations?msg=Réservation refusée');
-    }
-
-    // Après une action, on revient sur la liste d'origine (adresse autorisée)
-    private function urlRetour() {
-        $retour = Flight::request()->data->retour ?? '';
-        return $retour === '/reservations' ? '/reservations' : '/mes-reservations';
-    }
-
-    public function annuler($id) {
-        $user = Auth::exiger();
-        $retour = $this->urlRetour();
+        $retour = $this->urlRetour('/reservations');
         $reservationModel = new ReservationModel(Flight::db());
         $reservation = $reservationModel->getReservationById($id);
 
@@ -168,13 +240,57 @@ class ReservationController {
             Flight::notFound();
             return;
         }
-        // On ne peut annuler que SES réservations (sauf gestionnaire / admin)
-        $estProprietaire = $reservation['id_utilisateur'] == $user['id_utilisateur'];
-        if (!$estProprietaire && $user['role'] === 'employe') {
-            Flight::halt(403, Flight::view()->fetch('Modal', ['page' => '403']));
+        if ($reservation['statut'] !== 'en_attente') {
+            Flight::redirect($retour . '?erreur=Cette demande a déjà été traitée');
             return;
         }
-        if (!in_array($reservation['statut'], ['en_attente', 'confirmee'])) {
+        if (strtotime($reservation['date_debut']) <= time()) {
+            Flight::redirect($retour . '?erreur=La date de début est passée, la demande ne peut plus être validée');
+            return;
+        }
+        // Un véhicule a pu passer en maintenance depuis la demande
+        $vehiculeModel = new VehiculeModel(Flight::db());
+        foreach ($reservationModel->getLignes($id) as $ligne) {
+            $vehicule = $vehiculeModel->getVehiculeById($ligne['id_vehicule']);
+            if (!$vehicule || $vehicule['statut'] !== 'disponible') {
+                Flight::redirect($retour . '?erreur=Le véhicule ' . $ligne['immatriculation'] . ' n\'est plus disponible');
+                return;
+            }
+        }
+
+        $reservationModel->valider($id);
+        Flight::redirect($retour . '?msg=Réservation validée');
+    }
+
+    // Le gestionnaire refuse la demande
+    public function refuser($id) {
+        Auth::exiger(['gestionnaire']);
+        $retour = $this->urlRetour('/reservations');
+        $reservationModel = new ReservationModel(Flight::db());
+        $reservation = $reservationModel->getReservationById($id);
+
+        if (!$reservation) {
+            Flight::notFound();
+            return;
+        }
+        if ($reservation['statut'] !== 'en_attente') {
+            Flight::redirect($retour . '?erreur=Cette demande a déjà été traitée');
+            return;
+        }
+
+        $reservationModel->refuser($id);
+        Flight::redirect($retour . '?msg=Réservation refusée');
+    }
+
+    public function annuler($id) {
+        $user = Auth::exiger();
+        $retour = $this->urlRetour('/mes-reservations');
+        $reservationModel = new ReservationModel(Flight::db());
+        $reservation = $this->chargerReservation($reservationModel, $id, $user);
+        if (!$reservation) {
+            return;
+        }
+        if (!in_array($reservation['statut'], ['en_attente', 'confirmee']) || strtotime($reservation['date_debut']) <= time()) {
             Flight::redirect($retour . '?erreur=Cette réservation ne peut plus être annulée');
             return;
         }
@@ -182,38 +298,73 @@ class ReservationController {
         Flight::redirect($retour . '?msg=Réservation annulée');
     }
 
-    // Retour du véhicule : on saisit le kilométrage
-    public function terminer($id) {
+    // Retour d'UN véhicule de la réservation : on saisit son kilométrage
+    public function rendreVehicule($id, $idLigne) {
         $user = Auth::exiger();
-        $retour = $this->urlRetour();
         $reservationModel = new ReservationModel(Flight::db());
-        $vehiculeModel = new VehiculeModel(Flight::db());
-        $reservation = $reservationModel->getReservationById($id);
-
+        $reservation = $this->chargerReservation($reservationModel, $id, $user);
         if (!$reservation) {
+            return;
+        }
+        $url = '/reservations/' . $id;
+        $ligne = $reservationModel->getLigneById($idLigne);
+        if (!$ligne || $ligne['id_reservation'] != $id) {
             Flight::notFound();
             return;
         }
-        if ($reservation['id_utilisateur'] != $user['id_utilisateur'] && $user['role'] === 'employe') {
-            Flight::halt(403, Flight::view()->fetch('Modal', ['page' => '403']));
+        if ($reservation['statut'] !== 'confirmee' || strtotime($reservation['date_debut']) > time()) {
+            Flight::redirect($url . '?erreur=Ce véhicule ne peut pas être rendu maintenant');
             return;
         }
-        $vehicule = $vehiculeModel->getVehiculeById($reservation['id_vehicule']);
+        if ($ligne['km_retour'] !== null) {
+            Flight::redirect($url . '?erreur=Ce véhicule a déjà été rendu');
+            return;
+        }
+
+        $vehiculeModel = new VehiculeModel(Flight::db());
+        $vehicule = $vehiculeModel->getVehiculeById($ligne['id_vehicule']);
         $kmRetour = Flight::request()->data->km_retour ?? '';
-
-        if ($reservation['statut'] !== 'confirmee') {
-            Flight::redirect($retour . '?erreur=Cette réservation est déjà clôturée');
-            return;
-        }
         if (!ctype_digit((string) $kmRetour) || $kmRetour < $vehicule['kilometrage']) {
-            Flight::redirect($retour . '?erreur=Le kilométrage doit être supérieur ou égal à ' . $vehicule['kilometrage'] . ' km');
+            Flight::redirect($url . '?erreur=Le kilométrage de ' . $vehicule['immatriculation'] . ' doit être supérieur ou égal à ' . $vehicule['kilometrage'] . ' km');
             return;
         }
 
-        $reservationModel->terminer([$vehicule['kilometrage'], $kmRetour, $id]);
+        $terminee = $reservationModel->rendreLigne($ligne, $vehicule['kilometrage'], $kmRetour);
         $vehiculeModel->updateKilometrage($vehicule['id_vehicule'], $kmRetour);
         $vehiculeModel->addHistoriqueKm([$vehicule['id_vehicule'], $kmRetour, $id]);
-        Flight::redirect($retour . '?msg=Véhicule rendu, merci');
+        Flight::redirect($url . '?msg=' . ($terminee ? 'Tous les véhicules sont rendus, réservation terminée' : 'Véhicule ' . $vehicule['immatriculation'] . ' rendu'));
+    }
+
+    // ---- Outils ----
+
+    // Charge la réservation et vérifie le droit d'y accéder :
+    // le demandeur, ou un gestionnaire / admin. Sinon 404 ou 403 (et renvoie null).
+    private function chargerReservation($reservationModel, $id, $user) {
+        $reservation = $reservationModel->getReservationById($id);
+        if (!$reservation) {
+            Flight::notFound();
+            return null;
+        }
+        $estProprietaire = $reservation['id_utilisateur'] == $user['id_utilisateur'];
+        if (!$estProprietaire && $user['role'] === 'employe') {
+            Flight::halt(403, Flight::view()->fetch('Modal', ['page' => '403']));
+            return null;
+        }
+        return $reservation;
+    }
+
+    // On peut ajouter / retirer des véhicules tant que la demande est en attente et pas commencée
+    private function estModifiable($reservation) {
+        return $reservation['statut'] === 'en_attente' && strtotime($reservation['date_debut']) > time();
+    }
+
+    // Après une action, on revient sur la page d'origine (seulement des adresses connues)
+    private function urlRetour($defaut) {
+        $retour = Flight::request()->data->retour ?? '';
+        if ($retour === '/reservations' || $retour === '/mes-reservations' || preg_match('#^/reservations/\d+$#', $retour)) {
+            return $retour;
+        }
+        return $defaut;
     }
 
     private function afficherFormulaire($saisie, $erreurs, $conflits) {

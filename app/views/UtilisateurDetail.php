@@ -52,18 +52,17 @@ foreach ($reservations as $r) {
 <h4>Ses réservations</h4>
 <table class="table bg-white shadow-sm">
     <thead class="thead-dark">
-    <tr><th>Véhicule</th><th>Début</th><th>Fin</th><th>Motif</th><th>Statut</th></tr>
+    <tr><th>N°</th><th>Véhicules</th><th>Début</th><th>Fin</th><th>Motif</th><th class="text-right">Total</th><th>Statut</th></tr>
     </thead>
     <tbody>
     <?php foreach ($reservations as $r): ?>
         <tr>
-            <td>
-                <a href="/vehicules/<?= $r['id_vehicule'] ?>"><?= htmlspecialchars($r['immatriculation']) ?></a>
-                <small class="text-muted"><?= htmlspecialchars($r['marque'] . ' ' . $r['modele']) ?></small>
-            </td>
+            <td><a href="/reservations/<?= $r['id_reservation'] ?>"><?= $r['id_reservation'] ?></a></td>
+            <td><?= htmlspecialchars($r['vehicules']) ?></td>
             <td><?= date('d/m/Y H:i', strtotime($r['date_debut'])) ?></td>
             <td><?= date('d/m/Y H:i', strtotime($r['date_fin'])) ?></td>
             <td><?= htmlspecialchars($r['motif']) ?></td>
+            <td class="text-right"><?= \app\utils\Tarif::formater($r['total']) ?></td>
             <td><span class="badge badge-<?= htmlspecialchars($r['statut_couleur']) ?>"><?= htmlspecialchars($r['statut_libelle']) ?></span></td>
         </tr>
     <?php endforeach; ?>
