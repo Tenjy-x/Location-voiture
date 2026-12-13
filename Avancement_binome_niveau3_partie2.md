@@ -106,31 +106,28 @@
 
 ## Étape 4 : Gestion de la perte de connexion
 
-| Fonction                                                | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-| ------------------------------------------------------- | ---- | ---- | -------------------------------------- |
-| Message clair lorsqu'une requête échoue faute de réseau | [x]  | 13/12/2026 | …                                      |
-| Saisie du formulaire conservée après l'échec            | [x]  | 13/12/2026 | …                                      |
-| Bouton pour réessayer                                   | [x]  | 13/12/2026 | …                                      |
-| Détection de l'état en ligne ou hors ligne              | [x]  | 13/12/2026 | …                                      |
-| Aucun doublon créé lorsque l'utilisateur réessaie       | [x]  | 13/12/2026 | …                                      |
+| Fonction                                                | Fait | Date       | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| ------------------------------------------------------- | ---- | ---------- | -------------------------------------- |
+| Message clair lorsqu'une requête échoue faute de réseau | [x]  | 2026-13-12 | 3920                                   |
+| Saisie du formulaire conservée après l'échec            | []   | 2026-13-12 | 3920                                   |
+| Bouton pour réessayer                                   | []   | 2026-13-12 | 3920                                   |
+| Détection de l'état en ligne ou hors ligne              | [x]  | 2026-13-12 | 3920                                   |
+| Aucun doublon créé lorsque l'utilisateur réessaie       | [x]  | 2026-13-12 | 3920                                   |
 
 **Méthode du test (par exemple coupure du réseau dans les outils du navigateur) et résultat :**
-
-…
+J’ai rempli le formulaire, puis j’ai choisi Lent 3G dans Chrome. J’ai envoyé la réservation puis j’ai arrêté son chargement  avant de rétablir le réseau.Le résultat doit afficher seulement une ligne dans l'onglet réseau
 
 **Explication en 3 lignes : pourquoi un nouvel essai peut créer un doublon et comment l'éviter :**
 
-…
-
 ---
-
+Si l’utilisateur renvoie le formulaire parce que la réponse n’est pas arrivée, le serveur peut enregistrer deux fois la même réservation par exemple.
 ## Étape 5 : Contrôle qualité final
 
-- [ ] Aucun secret (mot de passe, clé, identifiant de messagerie) dans le dépôt Git
-- [ ] Droits vérifiés sur chaque route, y compris les nouvelles (corbeille, journal, préférences)
-- [ ] Base SQLite recréée de zéro à partir des scripts, sans erreur
+- [x] Aucun secret (mot de passe, clé, identifiant de messagerie) dans le dépôt Git
+- [x] Droits vérifiés sur chaque route, y compris les nouvelles (corbeille, journal, préférences)
+- [x] Base SQLite recréée de zéro à partir des scripts, sans erreur
 - [ ] Parcours principaux relus par le binôme sur téléphone et sur ordinateur
-- [ ] Liste des fonctions non terminées, avec leur état, rédigée dans le `README`
+- [x] Liste des fonctions non terminées, avec leur état, rédigée dans le `README`
 - [ ] (Optionnel) Tests automatisés sur les parcours critiques
 
 **Faiblesses connues du projet, expliquées honnêtement :** …

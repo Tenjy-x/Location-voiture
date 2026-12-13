@@ -84,3 +84,9 @@ Tu peux aussi créer un compte depuis la page d'inscription. Un nouveau compte a
 ## Documentation
 
 La conception (tables, JWT, détection de conflit, routes) est décrite dans [docs/CONCEPTION.md](docs/CONCEPTION.md).
+
+
+## Etape 4
+
+
+
