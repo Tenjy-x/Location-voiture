@@ -85,12 +85,12 @@ class ReservationModel {
 
     // $entete = [id_utilisateur, date_debut, date_fin, motif]
     // Transaction : si une ligne échoue, on annule tout
-    public function createReservation($entete, $vehicules) {
+    public function createReservation($entete, $vehicules, $cleEnvoi = null) {
         $this->db->beginTransaction();
         try {
-            $st = $this->db->prepare("INSERT INTO reservation_voiture (id_utilisateur, date_debut, date_fin, motif, id_statut)
-                                      VALUES (?, ?, ?, ?, (SELECT id_statut FROM statut_reservation WHERE code = 'en_attente'))");
-            $st->execute($entete);
+            $st = $this->db->prepare("INSERT INTO reservation_voiture (id_utilisateur, date_debut, date_fin, motif, cle_envoi, id_statut)
+                                      VALUES (?, ?, ?, ?, ?, (SELECT id_statut FROM statut_reservation WHERE code = 'en_attente'))");
+            $st->execute(array_merge($entete, [$cleEnvoi]));
             $id = $this->db->lastInsertId();
 
             $nbJours = Tarif::nombreJours($entete[1], $entete[2]);
@@ -158,6 +158,14 @@ class ReservationModel {
                                   WHERE r.id_reservation = ?");
         $st->execute([$id]);
         return $st->fetch();
+    }
+
+    // Demande déjà reçue avec cette clé ? (cas d'un nouvel essai après une coupure)
+    public function getIdParCleEnvoi($idUtilisateur, $cleEnvoi) {
+        $st = $this->db->prepare("SELECT id_reservation FROM reservation_voiture WHERE id_utilisateur = ? AND cle_envoi = ?");
+        $st->execute([$idUtilisateur, $cleEnvoi]);
+        $ligne = $st->fetch();
+        return $ligne ? $ligne['id_reservation'] : null;
     }
 
     public function getLignes($idReservation) {

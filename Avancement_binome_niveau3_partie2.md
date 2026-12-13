@@ -112,7 +112,7 @@
 | Saisie du formulaire conservée après l'échec            | [x]  | 13/12/2026 | …                                      |
 | Bouton pour réessayer                                   | [x]  | 13/12/2026 | …                                      |
 | Détection de l'état en ligne ou hors ligne              | [x]  | 13/12/2026 | …                                      |
-| Aucun doublon créé lorsque l'utilisateur réessaie       | [ ]  | …    | …                                      |
+| Aucun doublon créé lorsque l'utilisateur réessaie       | [x]  | 13/12/2026 | …                                      |
 
 **Méthode du test (par exemple coupure du réseau dans les outils du navigateur) et résultat :**
 

@@ -83,6 +83,7 @@ CREATE TABLE reservation_voiture (
     motif VARCHAR(255) NOT NULL,
     id_statut INT NOT NULL,
     total INTEGER NOT NULL DEFAULT 0,   -- somme des lignes, recalculée à chaque changement
+    cle_envoi VARCHAR(32) UNIQUE,       -- clé du formulaire, pour ne pas créer deux fois la même demande
     date_reservation TIMESTAMP DEFAULT (datetime('now', 'localtime')),
     date_modification TIMESTAMP DEFAULT (datetime('now', 'localtime')),
     FOREIGN KEY (id_utilisateur) REFERENCES utilisateur(id_utilisateur),

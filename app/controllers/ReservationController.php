@@ -21,6 +21,7 @@ class ReservationController {
             'date_debut' => $jour . 'T08:00',
             'date_fin'   => $jour . 'T17:00',
             'motif'      => '',
+            'cle_envoi'  => bin2hex(random_bytes(16)), // une clé par formulaire affiché
         ];
         $this->afficherFormulaire($saisie, [], []);
     }
@@ -38,11 +39,19 @@ class ReservationController {
             'date_debut' => $data->date_debut ?? '',
             'date_fin'   => $data->date_fin ?? '',
             'motif'      => trim($data->motif ?? ''),
+            'cle_envoi'  => preg_match('/^[0-9a-f]{32}$/', $data->cle_envoi ?? '') ? $data->cle_envoi : bin2hex(random_bytes(16)),
         ];
 
         $vehiculeModel = new VehiculeModel(Flight::db());
         $reservationModel = new ReservationModel(Flight::db());
         $erreurs = [];
+
+        // Même clé que tout à l'heure : la demande est déjà arrivée, on ne la recrée pas
+        $dejaCree = $reservationModel->getIdParCleEnvoi($user['id_utilisateur'], $saisie['cle_envoi']);
+        if ($dejaCree) {
+            Flight::redirect('/reservations/' . $dejaCree . '?msg=Votre demande avait déjà été enregistrée');
+            return;
+        }
 
         $vehicules = [];
         if (empty($ids)) {
@@ -94,7 +103,7 @@ class ReservationController {
         }
 
         // L'utilisateur et les prix viennent du serveur, pas du formulaire
-        $id = $reservationModel->createReservation([$user['id_utilisateur'], $debutSql, $finSql, $saisie['motif']], $vehicules);
+        $id = $reservationModel->createReservation([$user['id_utilisateur'], $debutSql, $finSql, $saisie['motif']], $vehicules, $saisie['cle_envoi']);
         Flight::redirect('/reservations/' . $id . '?msg=Demande envoyée, en attente de validation du gestionnaire');
     }
 

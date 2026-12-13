@@ -21,6 +21,7 @@ function erreurChamp($erreurs, $champ) {
 <?php endif; ?>
 
 <form method="POST" action="/reservations/nouvelle" class="bg-white p-4 rounded shadow-sm" data-reseau>
+    <input type="hidden" name="cle_envoi" value="<?= htmlspecialchars($saisie['cle_envoi']) ?>">
     <div class="form-row">
         <div class="form-group col-md-6">
             <label>Début</label>
