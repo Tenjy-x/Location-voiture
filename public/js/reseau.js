@@ -1,3 +1,25 @@
+// Bandeau en haut de page quand la connexion est perdue
+var bandeau = document.createElement('div');
+bandeau.id = 'bandeau-reseau';
+document.body.appendChild(bandeau);
+
+function majBandeau() {
+    if (navigator.onLine) {
+        bandeau.className = '';
+    } else {
+        bandeau.className = 'hors-ligne';
+        bandeau.textContent = 'Vous êtes hors ligne. Vos saisies sont gardées, vous pourrez les envoyer au retour de la connexion.';
+    }
+}
+
+window.addEventListener('offline', majBandeau);
+window.addEventListener('online', function () {
+    bandeau.className = 'en-ligne';
+    bandeau.textContent = 'Connexion rétablie.';
+    setTimeout(majBandeau, 3000);
+});
+majBandeau();
+
 // Les formulaires avec data-reseau sont envoyés avec fetch :
 // si le réseau coupe, on reste sur la page et on affiche un message.
 document.querySelectorAll('form[data-reseau]').forEach(function (form) {

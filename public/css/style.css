@@ -72,3 +72,12 @@ body { background: #f4f6f9; }
 
 /* Liste des véhicules à cocher */
 .liste-vehicules { max-height: 320px; overflow-y: auto; }
+
+/* Bandeau en ligne / hors ligne */
+#bandeau-reseau { display: none; }
+#bandeau-reseau.hors-ligne, #bandeau-reseau.en-ligne {
+    display: block; position: fixed; top: 0; left: 0; right: 0; z-index: 2000;
+    padding: 10px 16px; text-align: center; color: #fff; font-weight: 500;
+}
+#bandeau-reseau.hors-ligne { background: #c0392b; }
+#bandeau-reseau.en-ligne { background: #27ae60; }
