@@ -52,13 +52,13 @@ class VehiculeModel {
     }
 
     public function compterTotalActifs(){
-        $st = $this->db->prepare("SELECT COUNT(*) AS total FROM vehicule WHERE est_actif = TRUE");
+        $st = $this->db->prepare("SELECT COUNT(*) AS total FROM vehicule WHERE deleted_at IS NULL");
         $st->execute();
         return (int) $st->fetch()['total'];
     }
 
     public function compterMaintenance(){
-        $st = $this->db->prepare("SELECT COUNT(*) AS total FROM vehicule WHERE est_actif = TRUE AND statut = 'maintenance'");
+        $st = $this->db->prepare("SELECT COUNT(*) AS total FROM vehicule WHERE deleted_at IS NULL AND statut = 'maintenance'");
         $st->execute();
         return (int) $st->fetch()['total'];
     }
@@ -93,7 +93,7 @@ class VehiculeModel {
     public function getVehiculesDisponibles() {
         $st = $this->db->prepare("SELECT v.*, t.nom_type,t.prix_jour FROM vehicule v
         JOIN type_vehicule t ON t.id_type = v.id_type
-        WHERE v.est_actif = TRUE AND v.statut = 'disponible' ORDER BY v.marque, v.modele");
+        WHERE v.deleted_at IS NULL AND v.statut = 'disponible' ORDER BY v.marque, v.modele");
         $st->execute();
         return $st->fetchAll();
     }
