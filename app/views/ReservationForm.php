@@ -20,7 +20,7 @@ function erreurChamp($erreurs, $champ) {
     </div>
 <?php endif; ?>
 
-<form method="POST" action="/reservations/nouvelle" class="bg-white p-4 rounded shadow-sm">
+<form method="POST" action="/reservations/nouvelle" class="bg-white p-4 rounded shadow-sm" data-reseau>
     <div class="form-row">
         <div class="form-group col-md-6">
             <label>Début</label>

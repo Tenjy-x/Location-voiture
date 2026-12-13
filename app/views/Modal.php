@@ -113,5 +113,6 @@ function lien($url, $texte, $icone, $actif) {
 
     <?php include __DIR__ . '/' . $page . '.php'; ?>
 </main>
+<script src="/js/reseau.js"></script>
 </body>
 </html>
