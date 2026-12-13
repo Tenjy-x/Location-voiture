@@ -110,7 +110,7 @@
 | ------------------------------------------------------- | ---- | ---- | -------------------------------------- |
 | Message clair lorsqu'une requête échoue faute de réseau | [x]  | 13/12/2026 | …                                      |
 | Saisie du formulaire conservée après l'échec            | [x]  | 13/12/2026 | …                                      |
-| Bouton pour réessayer                                   | [ ]  | …    | …                                      |
+| Bouton pour réessayer                                   | [x]  | 13/12/2026 | …                                      |
 | Détection de l'état en ligne ou hors ligne              | [ ]  | …    | …                                      |
 | Aucun doublon créé lorsque l'utilisateur réessaie       | [ ]  | …    | …                                      |
 

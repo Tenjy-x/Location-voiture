@@ -1,8 +1,10 @@
 // Les formulaires avec data-reseau sont envoyés avec fetch :
 // si le réseau coupe, on reste sur la page et on affiche un message.
 document.querySelectorAll('form[data-reseau]').forEach(function (form) {
+    // Zone du message, sous les boutons : là où l'utilisateur regarde
     var zone = document.createElement('div');
-    form.prepend(zone);
+    zone.className = 'mt-3';
+    form.appendChild(zone);
 
     // Copie de la saisie, pour la retrouver même si la page est rechargée
     restaurerSaisie(form);
@@ -37,9 +39,15 @@ function envoyer(form, zone) {
         })
         .catch(function () {
             bouton.disabled = false;
-            zone.innerHTML = '<div class="alert alert-danger">'
-                + '<b>Impossible de joindre le serveur.</b> Votre demande n\'a pas été envoyée. '
-                + 'Vérifiez votre connexion internet.</div>';
+            zone.innerHTML = '<div class="alert alert-danger d-flex justify-content-between align-items-center">'
+                + '<span><b>Impossible de joindre le serveur.</b> Votre demande n\'a pas été envoyée. '
+                + 'Vérifiez votre connexion internet.</span>'
+                + '<button type="button" id="reessayer" class="btn btn-sm btn-light ml-3">Réessayer</button></div>';
+            zone.scrollIntoView({ block: 'nearest' });
+            // On renvoie exactement le même formulaire
+            document.getElementById('reessayer').addEventListener('click', function () {
+                envoyer(form, zone);
+            });
         });
 }
 
