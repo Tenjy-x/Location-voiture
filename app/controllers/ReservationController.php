@@ -216,11 +216,13 @@ class ReservationController {
 
     public function toutesReservations() {
         Auth::exiger(['gestionnaire', 'admin']);
+        $retardSeulement = Flight::request()->query->retard === '1';
         $reservationModel = new ReservationModel(Flight::db());
         Flight::render('Modal', [
-            'page'         => 'ToutesReservations',
-            'reservations' => $reservationModel->getAllReservations(),
-            'filAriane'    => [['label' => 'Toutes les réservations']],
+            'page'             => 'ToutesReservations',
+            'reservations'     => $reservationModel->getAllReservations($retardSeulement),
+            'retardSeulement'  => $retardSeulement,
+            'filAriane'        => [['label' => 'Réservations']],
         ]);
     }
 

@@ -7,6 +7,10 @@ use app\utils\Auth;
 use Flight;
 
 class DashboardController{
+
+    // Seuil "stock bas" : moins de N véhicules disponibles maintenant
+    const SEUIL_DISPONIBLES_BAS = 3;
+
     public function afficher(){
         $utilisateur = Auth::exiger(['admin']);
         $mois = Flight::request()->query->mois ?? date('Y-m');
@@ -19,7 +23,7 @@ class DashboardController{
 
         $filtres = ['recherche' => '', 'type' => '', 'dispo' => ''];
         $totalActifs = $vehiculeModel->countVehicules($filtres);
-        $disponibles = $vehiculeModel->countVehicules(array_merge($filtres, ['dispo' => 'disponible']));
+        $disponibles = $vehiculeModel->compterDisponibles();
         $maintenance = $vehiculeModel->compterMaintenance();
 
         $debutJour = date('Y-m-d 00:00:00');
@@ -34,6 +38,8 @@ class DashboardController{
 
         $estGestion = in_array($utilisateur['role'], ['gestionnaire', 'admin']);
         $retards = $estGestion ? $reservationModel->getEnRetard() : [];
+        $nbRetards = $estGestion ? $reservationModel->compterEnRetard() : 0;
+        $stockBas = $disponibles < self::SEUIL_DISPONIBLES_BAS;
 
         $nbJours = (int) date('t', $premierJour);
         $jours = [];
@@ -58,6 +64,9 @@ class DashboardController{
             'jours'               => $jours,
             'maxJour'             => $maxJour,
             'retards'             => $retards,
+            'nbRetards'           => $nbRetards,
+            'stockBas'            => $stockBas,
+            'seuilDisponibles'    => self::SEUIL_DISPONIBLES_BAS,
             'filAriane'           => [['label' => 'Tableau de bord']],
         ]);
     }

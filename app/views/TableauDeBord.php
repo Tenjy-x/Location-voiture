@@ -70,50 +70,88 @@ $libelleMois = $nomsMois[substr($mois, 5, 2)] . ' ' . substr($mois, 0, 4);
 </div>
 
 <?php if ($estGestion): ?>
-    <!-- Véhicules pas rendus à temps -->
+    <?php
+    $nbAlertes = ($stockBas ? 1 : 0) + ($nbRetards > 0 ? 1 : 0);
+    $iconeAlerte = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:text-bottom"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
+    $iconeOk = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:text-bottom"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/></svg>';
+    ?>
     <div class="card mb-4 shadow-sm">
-        <div class="card-header <?= empty($retards) ? 'bg-white' : 'bg-danger text-white' ?>">
-            <b>Alertes — réservations en retard</b>
-            <?php if (!empty($retards)): ?>
-                <span class="badge badge-light"><?= count($retards) ?></span>
+        <div class="card-header <?= $nbAlertes > 0 ? 'bg-danger text-white' : 'bg-white' ?>">
+            <b>Alertes</b>
+            <?php if ($nbAlertes > 0): ?>
+                <span class="badge badge-light"><?= $nbAlertes ?></span>
+            <?php else: ?>
+                <span class="badge badge-success">Aucune</span>
             <?php endif; ?>
         </div>
         <div class="card-body">
-            <?php if (empty($retards)): ?>
-                <p class="text-muted mb-0">Aucun véhicule en retard. 👍</p>
+            <?php if ($nbAlertes === 0): ?>
+                <p class="text-muted mb-0"><?= $iconeOk ?> <span class="align-middle">Aucune alerte pour le moment.</span></p>
             <?php else: ?>
-                <div class="table-responsive">
-                    <table class="table table-sm table-hover mb-0">
-                        <thead class="thead-light">
-                        <tr>
-                            <th>Véhicule</th>
-                            <th>Demandeur</th>
-                            <th>Fin prévue</th>
-                            <th>Retard</th>
-                            <th></th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        <?php foreach ($retards as $r): ?>
-                            <?php
-                            $secondes = time() - strtotime($r['date_fin']);
-                            $nbJours  = max(0, (int) floor($secondes / 86400));
-                            ?>
-                            <tr>
-                                <td><?= htmlspecialchars($r['immatriculation'] . ' ' . $r['marque'] . ' ' . $r['modele']) ?></td>
-                                <td><?= htmlspecialchars($r['prenom'] . ' ' . $r['nom']) ?></td>
-                                <td><?= date('d/m/Y H:i', strtotime($r['date_fin'])) ?></td>
-                                <td><span class="badge badge-danger"><?= $nbJours ?> j</span></td>
-                                <td><a class="btn btn-sm btn-outline-primary" href="/reservations/<?= (int) $r['id_reservation'] ?>">Voir la réservation</a></td>
-                            </tr>
-                        <?php endforeach; ?>
-                        </tbody>
-                    </table>
-                </div>
-                <p class="text-muted small mt-2 mb-0">Pensez à saisir le retour de ces véhicules (bouton « Rendre » dans la réservation).</p>
+                <?php if ($stockBas): ?>
+                    <div class="alert alert-warning d-flex justify-content-between align-items-center">
+                        <div>
+                            <?= $iconeAlerte ?>
+                            <span class="align-middle"><b>Stock bas — véhicules disponibles :</b> seulement <?= (int) $disponibles ?> véhicule(s) disponible(s) maintenant (seuil : moins de <?= (int) $seuilDisponibles ?>).</span>
+                        </div>
+                        <a class="btn btn-sm btn-outline-dark ml-3" href="/vehicules?dispo=disponible">Voir les véhicules disponibles</a>
+                    </div>
+                <?php endif; ?>
+
+                <?php if ($nbRetards > 0): ?>
+                    <div class="alert alert-danger d-flex justify-content-between align-items-center <?= $stockBas ? 'mb-0' : 'mb-0' ?>">
+                        <div>
+                            <?= $iconeAlerte ?>
+                            <span class="align-middle"><b>Réservations en retard :</b> <?= (int) $nbRetards ?> véhicule(s) non rendu(s) après la date de fin prévue.</span>
+                        </div>
+                        <a class="btn btn-sm btn-outline-light ml-3" href="/reservations?retard=1">Voir les réservations en retard</a>
+                    </div>
+                <?php endif; ?>
             <?php endif; ?>
         </div>
     </div>
+
+    <?php if ($nbRetards > 0): ?>
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-white">
+            <b>Détail — véhicules en retard</b>
+            <span class="badge badge-danger"><?= (int) $nbRetards ?></span>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-sm table-hover mb-0">
+                    <thead class="thead-light">
+                    <tr>
+                        <th>Véhicule</th>
+                        <th>Demandeur</th>
+                        <th>Fin prévue</th>
+                        <th>Retard</th>
+                        <th></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <?php foreach ($retards as $r): ?>
+                        <?php
+                        $secondes = time() - strtotime($r['date_fin']);
+                        $joursRetard  = max(0, (int) floor($secondes / 86400));
+                        $heuresRetard = max(0, (int) floor(($secondes % 86400) / 3600));
+                        $libelleRetard = $joursRetard > 0 ? $joursRetard . ' j ' . $heuresRetard . ' h' : $heuresRetard . ' h';
+                        ?>
+                        <tr>
+                            <td><?= htmlspecialchars($r['immatriculation'] . ' ' . $r['marque'] . ' ' . $r['modele']) ?></td>
+                            <td><?= htmlspecialchars($r['prenom'] . ' ' . $r['nom']) ?></td>
+                            <td><?= date('d/m/Y H:i', strtotime($r['date_fin'])) ?></td>
+                            <td><span class="badge badge-danger"><?= htmlspecialchars($libelleRetard) ?></span> <small class="text-muted">de retard</small></td>
+                            <td><a class="btn btn-sm btn-outline-primary" href="/reservations/<?= (int) $r['id_reservation'] ?>">Voir la réservation</a></td>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+            <p class="text-muted small mt-2 mb-0">Action : saisir le retour du véhicule (bouton « Rendre ») depuis la réservation.</p>
+        </div>
+    </div>
+    <?php endif; ?>
 <?php endif; ?>
 
 <div class="card mb-4 shadow-sm">

@@ -37,7 +37,7 @@
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Corbeille et restauration | Terminé | 2026-12-11 |
-| 2 | Alertes du tableau de bord | À faire | … |
+| 2 | Alertes du tableau de bord | Terminé | 2026-12-14 |
 | 3 | Préférences de l'utilisateur | À faire | … |
 | 4 | Gestion de la perte de connexion | À faire | … |
 | 5 | Contrôle qualité final | À faire | … |
@@ -67,23 +67,48 @@ Non. On garde les éléments jusqu'à une suppression définitive explicite, fai
 
 ## Étape 2 : Alertes du tableau de bord
 
-| Fonction                                                           | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-| ------------------------------------------------------------------ | ---- | ---- | -------------------------------------- |
-| Alerte de stock bas, avec un seuil défini                          | [ ]  | …    | …                                      |
-| Alerte de commandes en retard                                      | [ ]  | …    | …                                      |
-| Alertes affichées avec un texte et une icône, pas la couleur seule | [ ]  | …    | …                                      |
-| Lien de chaque alerte vers la liste filtrée correspondante         | [ ]  | …    | …                                      |
-| Calcul des alertes réalisé côté base de données                    | [ ]  | …    | …                                      |
+| Fonction                                                           | Fait | Date       | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| ------------------------------------------------------------------ | ---- | ---------- | -------------------------------------- |
+| Alerte de stock bas, avec un seuil défini                          | [x]  | 2026-12-14 | 4161                                   |
+| Alerte de commandes en retard                                      | [x]  | 2026-12-14 | 4161                                   |
+| Alertes affichées avec un texte et une icône, pas la couleur seule | [x]  | 2026-12-14 | 4161                                   |
+| Lien de chaque alerte vers la liste filtrée correspondante         | [x]  | 2026-12-14 | 4161                                   |
+| Calcul des alertes réalisé côté base de données                    | [x]  | 2026-12-14 | 4161                                   |
 
 **Définitions retenues :**
 
-- Seuil de stock bas (valeur fixe ou propre à chaque produit) : …
-- Critère d'une commande en retard : …
+- Seuil de stock bas (valeur fixe ou propre à chaque produit) : seuil fixe = 3. Dans ce projet (location de véhicules), le « stock » correspond aux véhicules disponibles maintenant ; l'alerte se déclenche quand le nombre de véhicules disponibles est strictement inférieur à 3.
+- Critère d'une commande en retard : une réservation confirmée (`statut = confirmee`) dont la `date_fin` est dépassée (`date_fin < datetime('now','localtime')`) et qui a encore au moins une ligne non rendue (`km_retour IS NULL`).
 
 **Requête SQL de l'alerte de stock bas (à coller) :**
 
 ```sql
-…
+-- Véhicules disponibles maintenant (actifs, non en maintenance, non occupés)
+SELECT COUNT(*) AS total
+FROM vehicule v
+WHERE v.deleted_at IS NULL
+  AND v.statut = 'disponible'
+  AND NOT EXISTS (
+      SELECT 1
+      FROM ligne_reservation l
+      JOIN reservation_voiture r ON r.id_reservation = l.id_reservation
+      JOIN statut_reservation s ON s.id_statut = r.id_statut
+      WHERE l.id_vehicule = v.id_vehicule
+        AND s.code = 'confirmee'
+        AND l.km_retour IS NULL
+        AND r.date_debut <= datetime('now', 'localtime')
+        AND r.date_fin > datetime('now', 'localtime')
+  );
+-- Alerte stock bas si ce total < 3 (seuil fixe).
+
+-- Alerte "commandes/réservations en retard" (calcul SQL)
+SELECT COUNT(*) AS total
+FROM ligne_reservation l
+JOIN reservation_voiture r ON r.id_reservation = l.id_reservation
+JOIN statut_reservation s ON s.id_statut = r.id_statut
+WHERE s.code = 'confirmee'
+  AND l.km_retour IS NULL
+  AND r.date_fin < datetime('now', 'localtime');
 ```
 
 ---
@@ -164,6 +189,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 |---|---|---|---|---|
 | 1 | opencode (modèle big-pickle) | Créer l'écran de corbeille, la restauration et la suppression définitive depuis la corbeille | Corbeille 200 pour admin et gestionnaire, 403 pour un employé ; restauration d'un véhicule et d'un utilisateur ; suppression définitive réservée à l'admin (403 pour le gestionnaire) ; journal mis à jour | Ajout de `restaurer()` / `getVehiculesSupprimes()` / `getUtilisateursSupprimes()`, des routes `/corbeille...` et des actions de journal `restauration_vehicule`, `suppression_definitive_utilisateur` |
 | 1 | opencode (modèle big-pickle) | Empêcher la suppression définitive d'un élément encore lié | Un utilisateur avec réservations est refusé ; un véhicule avec réservations est refusé ; un élément actif envoyé à la corbeille renvoie 404 | Ajout de `UtilisateurModel::aDesDonneesLiees()` et contrôle de `deleted_at` avant toute action de corbeille |
+| 2 | opencode (modèle big-pickle) | Ajouter les alertes du tableau de bord (stock bas + réservations en retard) avec lien filtré | `php -l` OK ; dashboard 200 avec bloc Alertes/icônes ; lien `/vehicules?dispo=disponible` et `/reservations?retard=1` présents ; filtre retard 200 | Seuil fixe (3) côté contrôleur, calculs SQL (`compterDisponibles`, `compterEnRetard`), filtre `retard=1` dans la liste des réservations, icônes SVG + texte (pas couleur seule) |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 

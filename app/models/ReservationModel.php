@@ -195,11 +195,18 @@ class ReservationModel {
         return $st->fetchAll();
     }
 
-    public function getAllReservations() {
+    public function getAllReservations($retardSeulement = false) {
+        $where = '';
+        if ($retardSeulement) {
+            $where = "WHERE s.code = 'confirmee' AND r.date_fin < datetime('now', 'localtime')
+                        AND EXISTS (SELECT 1 FROM ligne_reservation lr
+                                    WHERE lr.id_reservation = r.id_reservation AND lr.km_retour IS NULL)";
+        }
         $st = $this->db->prepare("SELECT $this->colonnes, $this->resumeVehicules, u.nom, u.prenom
                                   FROM reservation_voiture r
                                   JOIN statut_reservation s ON s.id_statut = r.id_statut
                                   JOIN utilisateur u ON u.id_utilisateur = r.id_utilisateur
+                                  $where
                                   ORDER BY r.date_debut DESC");
         $st->execute();
         return $st->fetchAll();
@@ -274,6 +281,17 @@ class ReservationModel {
                                   ORDER BY r.date_fin");
         $st->execute();
         return $st->fetchAll();
+    }
+
+    public function compterEnRetard() {
+        $st = $this->db->prepare("SELECT COUNT(*) AS total
+                                  FROM ligne_reservation l
+                                  JOIN reservation_voiture r ON r.id_reservation = l.id_reservation
+                                  JOIN statut_reservation s ON s.id_statut = r.id_statut
+                                  WHERE s.code = 'confirmee' AND l.km_retour IS NULL
+                                  AND r.date_fin < datetime('now', 'localtime')");
+        $st->execute();
+        return (int) $st->fetch()['total'];
     }
 
     public function compterPeriodes($debut, $fin) {

@@ -4,11 +4,22 @@ use app\utils\Tarif;
 $estGestionnaire = $utilisateur['role'] === 'gestionnaire';
 ?>
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h2>Toutes les réservations</h2>
+    <div>
+        <h2 class="mb-0">Toutes les réservations</h2>
+        <?php if (!empty($retardSeulement)): ?>
+            <div class="mt-2">
+                <span class="badge badge-danger">Filtre : en retard</span>
+                <span class="text-muted small">— réservations confirmées dont la fin est passée et non rendues.</span>
+            </div>
+        <?php endif; ?>
+    </div>
+    <?php if (!empty($retardSeulement)): ?>
+        <a class="btn btn-outline-secondary" href="/reservations">Voir toutes les réservations</a>
+    <?php endif; ?>
 </div>
 
 <?php if (empty($reservations)): ?>
-    <div class="alert alert-info">Aucune réservation pour l'instant.</div>
+    <div class="alert alert-info"><?= !empty($retardSeulement) ? 'Aucune réservation en retard.' : "Aucune réservation pour l'instant." ?></div>
 <?php else: ?>
     <table class="table bg-white shadow-sm">
         <thead class="thead-dark">

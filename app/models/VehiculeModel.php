@@ -63,6 +63,14 @@ class VehiculeModel {
         return (int) $st->fetch()['total'];
     }
 
+    // Nombre de véhicules disponibles maintenant (actifs, pas en maintenance, pas occupés)
+    public function compterDisponibles(){
+        $st = $this->db->prepare("SELECT COUNT(*) AS total FROM vehicule v
+                                  WHERE v.deleted_at IS NULL AND v.statut = 'disponible' AND NOT " . self::OCCUPE);
+        $st->execute();
+        return (int) $st->fetch()['total'];
+    }
+
     public function getVehicules($filtres, $page, $parPage) {
         $params = [];
         $where = $this->construireFiltre($filtres, $params);
