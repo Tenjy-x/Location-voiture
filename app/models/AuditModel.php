@@ -11,9 +11,11 @@ class AuditModel {
         'connexion_bloquee'              => 'Connexion bloquée (trop de tentatives)',
         'changement_role'                => 'Changement de rôle',
         'suppression_vehicule'           => 'Suppression logique d\'un véhicule',
+        'restauration_vehicule'          => 'Restauration d\'un véhicule',
         'suppression_definitive_vehicule' => 'Suppression définitive d\'un véhicule',
         'desactivation_utilisateur'      => 'Désactivation d\'un utilisateur',
         'reactivation_utilisateur'       => 'Réactivation d\'un utilisateur',
+        'suppression_definitive_utilisateur' => 'Suppression définitive d\'un utilisateur',
     ];
 
     public function __construct($db) {

@@ -122,6 +122,29 @@ class VehiculeModel {
         $st->execute([$id]);
     }
 
+    public function restaurer($id) {
+        $st = $this->db->prepare("UPDATE vehicule SET deleted_at = NULL WHERE id_vehicule = ? AND deleted_at IS NOT NULL");
+        $st->execute([$id]);
+    }
+
+    // Un élément de la corbeille : on ne filtre pas sur deleted_at
+    public function getVehiculeInclusSupprime($id) {
+        $st = $this->db->prepare("SELECT v.*, t.nom_type, t.prix_jour FROM vehicule v
+                                  JOIN type_vehicule t ON t.id_type = v.id_type
+                                  WHERE v.id_vehicule = ?");
+        $st->execute([$id]);
+        return $st->fetch();
+    }
+
+    public function getVehiculesSupprimes() {
+        $st = $this->db->prepare("SELECT v.*, t.nom_type FROM vehicule v
+                                  JOIN type_vehicule t ON t.id_type = v.id_type
+                                  WHERE v.deleted_at IS NOT NULL
+                                  ORDER BY v.deleted_at DESC");
+        $st->execute();
+        return $st->fetchAll();
+    }
+
     public function compterReservations($id) {
         $st = $this->db->prepare("SELECT COUNT(*) AS total FROM ligne_reservation WHERE id_vehicule = ?");
         $st->execute([$id]);

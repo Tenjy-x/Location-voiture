@@ -6,6 +6,10 @@ INSERT INTO utilisateur (nom, prenom, email, mot_de_passe, role, email_verifie_l
 ('Randria', 'Eric', 'employe@flotte.mg', '$2y$12$wSq8mOIXqtyOgdxz9S5FueDX9anKs2.DNjZQiBpyV3D6TERY6CJlS', 'employe', datetime('now', 'localtime')),
 ('Andriamanga', 'Fara', 'employe2@flotte.mg', '$2y$12$wSq8mOIXqtyOgdxz9S5FueDX9anKs2.DNjZQiBpyV3D6TERY6CJlS', 'employe', datetime('now', 'localtime'));
 
+-- Utilisateur déjà dans la corbeille (démonstration)
+INSERT INTO utilisateur (nom, prenom, email, mot_de_passe, role, email_verifie_le, deleted_at) VALUES
+('Rasoanaivo', 'Lova', 'lova@flotte.mg', '$2y$12$wSq8mOIXqtyOgdxz9S5FueDX9anKs2.DNjZQiBpyV3D6TERY6CJlS', 'employe', datetime('now', 'localtime'), '2026-12-06 14:30:00');
+
 INSERT INTO type_vehicule (nom_type, description_type, prix_jour) VALUES
 ('Citadine', 'Petite voiture pour la ville', 50000),
 ('Berline', 'Voiture confortable pour les longs trajets', 80000),
@@ -26,6 +30,10 @@ INSERT INTO vehicule (immatriculation, marque, modele, id_type, nb_places, kilom
 ('1010 TBJ', 'Hyundai', 'H1', 5, 12, 87000, 'disponible'),
 ('1011 TBK', 'Kia', 'Picanto', 1, 4, 8000, 'disponible'),
 ('1012 TBL', 'Nissan', 'Patrol', 3, 7, 140000, 'maintenance');
+
+-- Véhicule déjà dans la corbeille (démonstration)
+INSERT INTO vehicule (immatriculation, marque, modele, id_type, nb_places, kilometrage, statut, deleted_at) VALUES
+('1013 TBM', 'Renault', 'Kangoo', 4, 3, 46000, 'disponible', '2026-12-05 10:00:00');
 
 INSERT INTO historique_kilometrage (id_vehicule, kilometrage)
 SELECT id_vehicule, kilometrage FROM vehicule;

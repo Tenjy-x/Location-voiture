@@ -23,8 +23,8 @@
 ## Prérequis : niveau 3, partie 1 validée
 
 - [x] Mot de passe oublié fonctionnel (jeton expirant et à usage unique)
-- [ ] Vérification de l'adresse e-mail fonctionnelle
-- [ ] Journal des actions sensibles consultable par l'administrateur
+- [X] Vérification de l'adresse e-mail fonctionnelle
+- [x] Journal des actions sensibles consultable par l'administrateur
 - [ ] Historique des changements de statut visible dans le détail d'une commande
 - [ ] Les tests de sécurité de la partie 1 sont réussis
 
@@ -36,7 +36,7 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Corbeille et restauration | À faire | … |
+| 1 | Corbeille et restauration | Terminé | 2026-12-11 |
 | 2 | Alertes du tableau de bord | À faire | … |
 | 3 | Préférences de l'utilisateur | À faire | … |
 | 4 | Gestion de la perte de connexion | À faire | … |
@@ -49,19 +49,19 @@
 
 | Fonction                                                                | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 | ----------------------------------------------------------------------- | ---- | ---- | -------------------------------------- |
-| Écran de la corbeille (éléments dont `deleted_at` est rempli)           | [ ]  | …    | …                                      |
-| Restauration d'un élément                                               | [ ]  | …    | …                                      |
-| Suppression définitive depuis la corbeille, réservée à l'administrateur | [ ]  | …    | …                                      |
-| Restauration et suppression définitive écrites dans le journal          | [ ]  | …    | …                                      |
-| Règle appliquée aux données liées lors d'une restauration               | [ ]  | …    | …                                      |
+| Écran de la corbeille (éléments dont `deleted_at` est rempli)           | [x]  | 2026-12-11 | 4161                                   |
+| Restauration d'un élément                                               | [x]  | 2026-12-11 | 4161                                   |
+| Suppression définitive depuis la corbeille, réservée à l'administrateur | [x]  | 2026-12-11 | 4161                                   |
+| Restauration et suppression définitive écrites dans le journal          | [x]  | 2026-12-11 | 4161                                   |
+| Règle appliquée aux données liées lors d'une restauration               | [x]  | 2026-12-11 | 4161                                   |
 
 **Règle retenue pour les données liées (exemple : restaurer un client restaure-t-il ses commandes ?) et justification :**
 
-…
+Restaurer un élément ne restaure que lui-même : il n'y a pas de restauration en cascade. La suppression logique ne supprime pas les données liées (réservations, historique, jetons) ; elles restent en base et redeviennent visibles avec l'élément restauré. La suppression définitive est refusée si un véhicule a des réservations ou si un utilisateur a des réservations / un historique, pour ne pas casser les clés étrangères ni perdre la traçabilité.
 
 **Question à trancher et réponse du binôme : faut-il vider la corbeille automatiquement après un certain délai ? Pourquoi ?**
 
-…
+Non. On garde les éléments jusqu'à une suppression définitive explicite, faite par un administrateur et écrite dans le journal. Cela laisse le temps de restaurer une suppression faite par erreur et évite qu'un vidage automatique détruise des éléments encore référencés par des réservations.
 
 ---
 
@@ -162,11 +162,12 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 1 | opencode (modèle big-pickle) | Créer l'écran de corbeille, la restauration et la suppression définitive depuis la corbeille | Corbeille 200 pour admin et gestionnaire, 403 pour un employé ; restauration d'un véhicule et d'un utilisateur ; suppression définitive réservée à l'admin (403 pour le gestionnaire) ; journal mis à jour | Ajout de `restaurer()` / `getVehiculesSupprimes()` / `getUtilisateursSupprimes()`, des routes `/corbeille...` et des actions de journal `restauration_vehicule`, `suppression_definitive_utilisateur` |
+| 1 | opencode (modèle big-pickle) | Empêcher la suppression définitive d'un élément encore lié | Un utilisateur avec réservations est refusé ; un véhicule avec réservations est refusé ; un élément actif envoyé à la corbeille renvoie 404 | Ajout de `UtilisateurModel::aDesDonneesLiees()` et contrôle de `deleted_at` avant toute action de corbeille |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
-…
+`VehiculeModel::compterReservations()` faisait un `UPDATE` au lieu d'un `SELECT COUNT`, donc le contrôle avant suppression définitive renvoyait toujours zéro (et modifiait le véhicule au passage). Repéré en relisant la méthode pendant les tests de la corbeille ; corrigé par une requête `SELECT COUNT(*)` sur `ligne_reservation`.
 
 **Une notion comprise grâce à l'IA et expliquée ici avec les mots du binôme :**
 
