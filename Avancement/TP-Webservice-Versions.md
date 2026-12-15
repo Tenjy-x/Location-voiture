@@ -204,15 +204,15 @@ Contrôlez : statut `200`, en-tête `Content-Type: application/json`, corps JSON
 
 Un webservice communique d'abord par ses **codes de statut**.
 
-| Situation | Code |
-|-----------|------|
-| Lecture réussie | 200 |
-| Création réussie | 201 |
-| Suppression réussie (sans corps) | 204 |
-| Données envoyées invalides | 400 |
-| Ressource inexistante | 404 |
-| Verbe non autorisé sur la route | 405 |
-| Erreur interne | 500 |
+| Situation                        | Code |
+| -------------------------------- | ---- |
+| Lecture réussie                  | 200  |
+| Création réussie                 | 201  |
+| Suppression réussie (sans corps) | 204  |
+| Données envoyées invalides       | 400  |
+| Ressource inexistante            | 404  |
+| Verbe non autorisé sur la route  | 405  |
+| Erreur interne                   | 500  |
 
 ### Travail à faire
 

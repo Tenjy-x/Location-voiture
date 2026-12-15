@@ -14,9 +14,9 @@
 | Partie | Intitulé                         | Statut  | Temps passé (min) | Commit (hash court) |
 | ------ | -------------------------------- | ------- | ----------------- | ------------------- |
 | 0      | Préparation                      | Fait    | 10min             | 0cad6bd             |
-| 1      | Isoler le modèle                 | Fait    | 30min             |                     |
-| 2      | Première route API v1            |         |                   |                     |
-| 3      | Codes HTTP et erreurs JSON       | À faire |                   |                     |
+| 1      | Isoler le modèle                 | Fait    |                   |                     |
+| 2      | Première route API v1            | Fait    | 30min             | d68e2e1             |
+| 3      | Codes HTTP et erreurs JSON       | À faire | 15min             |                     |
 | 4      | POST, PUT, DELETE                | À faire |                   |                     |
 | 5      | Validation et format d'erreur v1 | À faire |                   |                     |
 | 6      | Pourquoi versionner (exercice)   | À faire |                   |                     |
@@ -60,7 +60,27 @@ Content-Type: application/json
 ### Partie 3 — 404 JSON
 
 ```
-(commande + réponse)
+ curl -i http://localhost:8000/api/v1/reservations/99999  
+HTTP/1.1 404 Not Found
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 08:23:03 GMT
+Connection: close
+X-Powered-By: PHP/8.4.27
+Set-Cookie: tracy-session=506edbc84b; expires=Wed, 15 Dec 2027 14:23:03 GMT; Max-Age=31557600; path=/; HttpOnly
+Content-Type: application/json
+
+{"erreur":"Reservation introuvable"}
+
+ curl -i http://localhost:8000/api/v1/inconnu
+HTTP/1.1 404 Not Found
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 08:23:36 GMT
+Connection: close
+X-Powered-By: PHP/8.4.27
+Set-Cookie: tracy-session=c910691ff2; expires=Wed, 15 Dec 2027 14:23:36 GMT; Max-Age=31557600; path=/; HttpOnly
+Content-Type: application/json
+
+{"erreur":"Route introuvable"}
 ```
 
 ### Partie 4 — POST / PUT / DELETE
@@ -91,14 +111,14 @@ Content-Type: application/json
 
 ## 3. Exercice de la partie 6 : classement des changements
 
-| # | Changement | Compatible ou cassant | Justification (1 phrase) |
-|---|------------|-----------------------|--------------------------|
-| 1 | Ajouter le champ `email` | | |
-| 2 | Renommer `date_cmd` en `date_commande` | | |
-| 3 | Passer `montant` à un objet `{valeur, devise}` | | |
-| 4 | Ajouter le paramètre facultatif `?statut=` | | |
-| 5 | Entourer la liste d'un objet `{ "data": [...] }` | | |
-| 6 | Renvoyer 404 au lieu d'une liste vide | | |
+| #   | Changement                                       | Compatible ou cassant | Justification (1 phrase) |
+| --- | ------------------------------------------------ | --------------------- | ------------------------ |
+| 1   | Ajouter le champ `email`                         |                       |                          |
+| 2   | Renommer `date_cmd` en `date_commande`           |                       |                          |
+| 3   | Passer `montant` à un objet `{valeur, devise}`   |                       |                          |
+| 4   | Ajouter le paramètre facultatif `?statut=`       |                       |                          |
+| 5   | Entourer la liste d'un objet `{ "data": [...] }` |                       |                          |
+| 6   | Renvoyer 404 au lieu d'une liste vide            |                       |                          |
 
 ---
 
@@ -124,24 +144,24 @@ Content-Type: application/json
 
 ## 5. Test de non-régression de la v1
 
-| Appel testé | Réponse identique avant/après la v2 ? (oui/non) | Si non, correction apportée |
-|-------------|-----------------------------------------------|-----------------------------|
-| Liste | | |
-| Un élément | | |
-| Élément inexistant (404) | | |
-| Création | | |
-| Validation (400) | | |
-| Suppression | | |
+| Appel testé              | Réponse identique avant/après la v2 ? (oui/non) | Si non, correction apportée |
+| ------------------------ | ----------------------------------------------- | --------------------------- |
+| Liste                    |                                                 |                             |
+| Un élément               |                                                 |                             |
+| Élément inexistant (404) |                                                 |                             |
+| Création                 |                                                 |                             |
+| Validation (400)         |                                                 |                             |
+| Suppression              |                                                 |                             |
 
 ---
 
 ## 6. Difficultés rencontrées
 
 | Partie | Difficulté | Solution trouvée (ou question restée ouverte) |
-|--------|------------|-----------------------------------------------|
-| | | |
-| | | |
-| | | |
+| ------ | ---------- | --------------------------------------------- |
+|        |            |                                               |
+|        |            |                                               |
+|        |            |                                               |
 
 ---
 
@@ -150,10 +170,10 @@ Content-Type: application/json
 L'IA est autorisée. Notez chaque usage significatif.
 
 | Partie | Outil utilisé | Demande formulée (résumé) | Réponse utilisée telle quelle, adaptée ou rejetée ? | Vérification faite (test, lecture, curl) |
-|--------|---------------|---------------------------|------------------------------------------------------|-------------------------------------------|
-| | | | | |
-| | | | | |
-| | | | | |
+| ------ | ------------- | ------------------------- | --------------------------------------------------- | ---------------------------------------- |
+|        |               |                           |                                                     |                                          |
+|        |               |                           |                                                     |                                          |
+|        |               |                           |                                                     |                                          |
 
 Question : citez une proposition de l'IA que vous avez dû corriger, et expliquez l'erreur.
 
@@ -164,9 +184,9 @@ Question : citez une proposition de l'IA que vous avez dû corriger, et explique
 ## 8. Répartition du travail dans le binôme
 
 | Membre | Parties principalement réalisées | Parties relues ou testées pour l'autre |
-|--------|----------------------------------|----------------------------------------|
-| | | |
-| | | |
+| ------ | -------------------------------- | -------------------------------------- |
+|        |                                  |                                        |
+|        |                                  |                                        |
 
 ---
 
@@ -181,5 +201,3 @@ Question : citez une proposition de l'IA que vous avez dû corriger, et explique
 **Une chose à améliorer dans votre API si vous aviez deux heures de plus :**
 
 …
-
-
