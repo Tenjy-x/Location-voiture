@@ -12,6 +12,7 @@ use app\controllers\ReservationController;
 use app\controllers\VehiculeController;
 use app\middlewares\SecurityHeadersMiddleware;
 use app\controllers\DashboardController;
+use app\api\Reponse;
 use app\utils\Auth;
 use flight\Engine;
 use flight\net\Router;
@@ -104,8 +105,15 @@ $router->group('', function (Router $router) use ($app) {
 
 require __DIR__ . '/../api/routes.php';
 
-
 // Adresse inconnue : page 404
 $app->map('notFound', function () use ($app) {
 	$app->halt(404, $app->view()->fetch('Modal', ['page' => '404']));
+});
+
+Flight::map('notFound', function () {
+    if (str_starts_with(Flight::request()->url, '/api')) {
+        Reponse::erreur('Route introuvable', 404);
+    } else {
+        // page 404 HTML existante
+    }
 });

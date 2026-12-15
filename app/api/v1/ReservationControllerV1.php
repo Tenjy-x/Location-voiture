@@ -2,6 +2,7 @@
 namespace app\api\v1;
 
 use app\models\ReservationModel;
+use app\api\Reponse;
 use Flight;
 class ReservationControllerV1
 {
@@ -17,8 +18,13 @@ class ReservationControllerV1
 
         $reservationModel = new ReservationModel(Flight::db());
         $reservation = $reservationModel->getReservationById($id);
-        Flight::json($reservation);
-        // TODO : trouver la commande, répondre 200 avec l'objet
-        //        ou 404 si elle n'existe pas (voir partie 3)
+        if (! $reservation) {
+            Reponse::erreur('Reservation introuvable', 404);
+            return;
+        }else{
+            Reponse::ok($reservation, 200);
+            return;
+        }
+        //Flight::json($reservation);
     }
 }
