@@ -185,7 +185,7 @@ class ReservationModel {
         return $st->fetch();
     }
 
-    public function getReservationsByUser($idUtilisateur) {
+    public  function getReservationsByUser($idUtilisateur) {
         $st = $this->db->prepare("SELECT $this->colonnes, $this->resumeVehicules
                                   FROM reservation_voiture r
                                   JOIN statut_reservation s ON s.id_statut = r.id_statut
@@ -195,7 +195,7 @@ class ReservationModel {
         return $st->fetchAll();
     }
 
-    public function getAllReservations($retardSeulement = false) {
+    public  function getAllReservations($retardSeulement = false) {
         $where = '';
         if ($retardSeulement) {
             $where = "WHERE s.code = 'confirmee' AND r.date_fin < datetime('now', 'localtime')

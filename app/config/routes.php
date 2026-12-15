@@ -102,6 +102,9 @@ $router->group('', function (Router $router) use ($app) {
 
 }, [SecurityHeadersMiddleware::class]);
 
+require __DIR__ . '/../api/routes.php';
+
+
 // Adresse inconnue : page 404
 $app->map('notFound', function () use ($app) {
 	$app->halt(404, $app->view()->fetch('Modal', ['page' => '404']));
