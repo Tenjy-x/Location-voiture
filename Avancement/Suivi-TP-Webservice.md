@@ -14,8 +14,8 @@
 | Partie | Intitulé | Statut | Temps passé (min) | Commit (hash court) |
 |--------|----------|--------|-------------------|---------------------|
 | 0 | Préparation | Fait | 10min | 0cad6bd |
-| 1 | Isoler le modèle | |  | |
-| 2 | Première route API v1 | À faire | | |
+| 1 | Isoler le modèle | Fait | 30min | |
+| 2 | Première route API v1 | |  | |
 | 3 | Codes HTTP et erreurs JSON | À faire | | |
 | 4 | POST, PUT, DELETE | À faire | | |
 | 5 | Validation et format d'erreur v1 | À faire | | |
