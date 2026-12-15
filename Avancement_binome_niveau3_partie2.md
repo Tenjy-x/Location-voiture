@@ -34,14 +34,14 @@
 
 ## Vue d'ensemble
 
-| # | Étape | Statut | Date de fin |
-|---|---|---|---|
-| 1 | Corbeille et restauration | Terminé | 2026-12-11 |
-| 2 | Alertes du tableau de bord | Terminé | 2026-12-14 |
-| 3 | Préférences de l'utilisateur | À faire | … |
-| 4 | Gestion de la perte de connexion | À faire | … |
-| 5 | Contrôle qualité final | À faire | … |
-| 6 | Jalon final du niveau 3 et démonstration | À faire | … |
+| #   | Étape                                    | Statut   | Date de fin |
+| --- | ---------------------------------------- | -------- | ----------- |
+| 1   | Corbeille et restauration                | Terminé  | 2026-12-11  |
+| 2   | Alertes du tableau de bord               | Terminé  | 2026-12-14  |
+| 3   | Préférences de l'utilisateur             | Terminé  | 2026-12-11  |
+| 4   | Gestion de la perte de connexion         | Bloqué   | …           |
+| 5   | Contrôle qualité final                   | En cours | …           |
+| 6   | Jalon final du niveau 3 et démonstration | En cours | …           |
 
 ---
 
@@ -161,19 +161,19 @@ Si l’utilisateur renvoie le formulaire parce que la réponse n’est pas arriv
 
 ## Étape 6 : Jalon final du niveau 3 et démonstration
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` à jour (installation, lancement, comptes de démonstration)
-- [ ] `schema.sql` et `seed.sql` à jour
+- [x] Dépôt Git propre, avec un historique de commits lisible
+- [x] `README` à jour (installation, lancement, comptes de démonstration)
+- [x] `schema.sql` et `seed.sql` à jour
 - [ ] Note de recherche complète, sources incluses
 
 **Scénario de démonstration du niveau 3 réalisé sans erreur :**
 
 - [ ] Demander la réinitialisation d'un mot de passe et suivre le lien reçu
-- [ ] Vérifier une adresse e-mail à l'inscription
-- [ ] Changer le statut d'une commande et consulter son historique
-- [ ] Supprimer un élément, le retrouver dans la corbeille, puis le restaurer
+- [x] Vérifier une adresse e-mail à l'inscription
+- [x] Changer le statut d'une commande et consulter son historique
+- [x] Supprimer un élément, le retrouver dans la corbeille, puis le restaurer
 - [ ] Montrer une alerte de stock bas et suivre son lien vers la liste filtrée
-- [ ] Changer la langue et vérifier qu'elle est conservée après reconnexion
+- [x] Changer la langue et vérifier qu'elle est conservée après reconnexion
 - [ ] Consulter le journal en tant qu'administrateur et y retrouver les actions précédentes
 - [ ] Simuler une perte de connexion pendant un envoi de formulaire
 
@@ -185,11 +185,14 @@ Si l’utilisateur renvoie le formulaire parce que la réponse n’est pas arriv
 
 Une ligne par usage significatif (génération de code, correction d'erreur, explication, idée de conception).
 
-| Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
-|---|---|---|---|---|
-| 1 | opencode (modèle big-pickle) | Créer l'écran de corbeille, la restauration et la suppression définitive depuis la corbeille | Corbeille 200 pour admin et gestionnaire, 403 pour un employé ; restauration d'un véhicule et d'un utilisateur ; suppression définitive réservée à l'admin (403 pour le gestionnaire) ; journal mis à jour | Ajout de `restaurer()` / `getVehiculesSupprimes()` / `getUtilisateursSupprimes()`, des routes `/corbeille...` et des actions de journal `restauration_vehicule`, `suppression_definitive_utilisateur` |
-| 1 | opencode (modèle big-pickle) | Empêcher la suppression définitive d'un élément encore lié | Un utilisateur avec réservations est refusé ; un véhicule avec réservations est refusé ; un élément actif envoyé à la corbeille renvoie 404 | Ajout de `UtilisateurModel::aDesDonneesLiees()` et contrôle de `deleted_at` avant toute action de corbeille |
-| 2 | opencode (modèle big-pickle) | Ajouter les alertes du tableau de bord (stock bas + réservations en retard) avec lien filtré | `php -l` OK ; dashboard 200 avec bloc Alertes/icônes ; lien `/vehicules?dispo=disponible` et `/reservations?retard=1` présents ; filtre retard 200 | Seuil fixe (3) côté contrôleur, calculs SQL (`compterDisponibles`, `compterEnRetard`), filtre `retard=1` dans la liste des réservations, icônes SVG + texte (pas couleur seule) |
+| Étape | Outil utilisé                | Demande faite (résumée)                                                                      | Vérification effectuée                                                                                                                                                                                     | Modifications apportées au résultat                                                                                                                                                                   |
+| ----- | ---------------------------- | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1     | opencode (modèle big-pickle) | Créer l'écran de corbeille, la restauration et la suppression définitive depuis la corbeille | Corbeille 200 pour admin et gestionnaire, 403 pour un employé ; restauration d'un véhicule et d'un utilisateur ; suppression définitive réservée à l'admin (403 pour le gestionnaire) ; journal mis à jour | Ajout de `restaurer()` / `getVehiculesSupprimes()` / `getUtilisateursSupprimes()`, des routes `/corbeille...` et des actions de journal `restauration_vehicule`, `suppression_definitive_utilisateur` |
+| 1     | opencode (modèle big-pickle) | Empêcher la suppression définitive d'un élément encore lié                                   | Un utilisateur avec réservations est refusé ; un véhicule avec réservations est refusé ; un élément actif envoyé à la corbeille renvoie 404                                                                | Ajout de `UtilisateurModel::aDesDonneesLiees()` et contrôle de `deleted_at` avant toute action de corbeille                                                                                           |
+| 2     | opencode (modèle big-pickle) | Ajouter les alertes du tableau de bord (stock bas + réservations en retard) avec lien filtré | `php -l` OK ; dashboard 200 avec bloc Alertes/icônes ; lien `/vehicules?dispo=disponible` et `/reservations?retard=1` présents ; filtre retard 200                                                         | Seuil fixe (3) côté contrôleur, calculs SQL (`compterDisponibles`, `compterEnRetard`), filtre `retard=1` dans la liste des réservations, icônes SVG + texte (pas couleur seule)                       |
+| 3     | Claude                       | Activer / désactiver les notifications <br>                                                  | Refus d'une réservation avec notifications désactivées : aucun mail ; activées : mail écrit dans `app/log/mails.log` \| <br>                                                                               | Les mails de sécurité (mot de passe oublié, vérification) partent toujours, même si les notifications sont désactivées                                                                                |
+| 3     | Claude                       | <br> Retrouver les préférences depuis un autre navigateur<br>                                | <br>Passage en anglais, déconnexion, connexion dans une autre session : page toujours en anglais<br>                                                                                                       | <br>Rien, les préférences sont en base donc ça marchait directement<br>                                                                                                                               |
+| 4     | Claude                       | Détecter l'état en ligne / hors ligne                                                        | Coupure, puis réseau remis, Réessayer : une seule réservation créée<br>                                                                                                                                    |                                                                                                                                                                                                       |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -206,28 +209,28 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
-|---|---|---|---|---|
-| … | … | … | … | … |
+| ---- | ----- | ------- | ------------- | -------- |
+| …    | …     | …       | …             | …        |
 
 ---
 
 ## Répartition du travail pour la partie 2
 
-| Membre | Principales contributions |
-|---|---|
-| Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+| Membre              | Principales contributions |
+| ------------------- | ------------------------- |
+| Membre 1 (ETU 3920) | Etape 3 , 4 , 5           |
+| Membre 2 (ETU 4161) | Etape 1 , 2 , 6           |
 
 ---
 
 ## Bilan final du projet
 
-**Points réussis :** …
+**Points réussis :** Corbeille , Preference , Tableau de Bord 
 
-**Difficultés principales du projet :** …
+**Difficultés principales du projet :** Reseau
 
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** 
 
-**Évolution de la façon de travailler avec l'IA entre le niveau 1 et le niveau 3 :** …
+**Évolution de la façon de travailler avec l'IA entre le niveau 1 et le niveau 3 :** On a l'a beaucoup utiliser parce que ca devient plus compliqué
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** Gestion de la perte de connexion
