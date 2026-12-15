@@ -1,6 +1,6 @@
 # Suivi — TP Webservices REST avec versions
 
-**Binôme** : ………………………………………………
+**Binôme** : 4161/3920
 **Classe / promotion** : P18 B
 **Dépôt Git** : https://github.com/Tenjy-x/Location-voiture.git
 
@@ -13,8 +13,8 @@
 
 | Partie | Intitulé | Statut | Temps passé (min) | Commit (hash court) |
 |--------|----------|--------|-------------------|---------------------|
-| 0 | Préparation | À faire | | |
-| 1 | Isoler le modèle | À faire | | |
+| 0 | Préparation | Fait | 10min | 0cad6bd |
+| 1 | Isoler le modèle | |  | |
 | 2 | Première route API v1 | À faire | | |
 | 3 | Codes HTTP et erreurs JSON | À faire | | |
 | 4 | POST, PUT, DELETE | À faire | | |
