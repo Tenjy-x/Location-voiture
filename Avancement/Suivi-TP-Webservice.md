@@ -11,19 +11,19 @@
 
 ## 1. Avancement
 
-| Partie | Intitulé | Statut | Temps passé (min) | Commit (hash court) |
-|--------|----------|--------|-------------------|---------------------|
-| 0 | Préparation | Fait | 10min | 0cad6bd |
-| 1 | Isoler le modèle | Fait | 30min | |
-| 2 | Première route API v1 | |  | |
-| 3 | Codes HTTP et erreurs JSON | À faire | | |
-| 4 | POST, PUT, DELETE | À faire | | |
-| 5 | Validation et format d'erreur v1 | À faire | | |
-| 6 | Pourquoi versionner (exercice) | À faire | | |
-| 7 | Version 2 | À faire | | |
-| 8 | Dépréciation de la v1 | À faire | | |
-| 9 | Documentation | À faire | | |
-| 10 | Facultatif | À faire | | |
+| Partie | Intitulé                         | Statut  | Temps passé (min) | Commit (hash court) |
+| ------ | -------------------------------- | ------- | ----------------- | ------------------- |
+| 0      | Préparation                      | Fait    | 10min             | 0cad6bd             |
+| 1      | Isoler le modèle                 | Fait    | 30min             |                     |
+| 2      | Première route API v1            |         |                   |                     |
+| 3      | Codes HTTP et erreurs JSON       | À faire |                   |                     |
+| 4      | POST, PUT, DELETE                | À faire |                   |                     |
+| 5      | Validation et format d'erreur v1 | À faire |                   |                     |
+| 6      | Pourquoi versionner (exercice)   | À faire |                   |                     |
+| 7      | Version 2                        | À faire |                   |                     |
+| 8      | Dépréciation de la v1            | À faire |                   |                     |
+| 9      | Documentation                    | À faire |                   |                     |
+| 10     | Facultatif                       | À faire |                   |                     |
 
 ---
 
@@ -34,7 +34,27 @@ Collez, pour chaque partie terminée, la commande `curl` utilisée et les premi�
 ### Partie 2 — `GET /api/v1/commandes`
 
 ```
-(commande + réponse)
+curl -i http://localhost:8000/api/v1/reservations/1000000
+HTTP/1.1 200 OK
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 07:41:55 GMT
+Connection: close
+X-Powered-By: PHP/8.4.27
+Set-Cookie: tracy-session=7956c298f2; expires=Wed, 15 Dec 2027 13:41:55 GMT; Max-Age=31557600; path=/; HttpOnly
+Content-Type: application/json
+
+false
+
+curl -i http://localhost:8000/api/v1/reservations/4
+HTTP/1.1 200 OK
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 07:41:40 GMT
+Connection: close
+X-Powered-By: PHP/8.4.27
+Set-Cookie: tracy-session=7c1a0d9b07; expires=Wed, 15 Dec 2027 13:41:40 GMT; Max-Age=31557600; path=/; HttpOnly
+Content-Type: application/json
+
+{"id_reservation":4,"id_utilisateur":4,"date_debut":"2026-12-15 14:00:00","date_fin":"2026-12-15 18:00:00","motif":"Formation","id_statut":2,"total":50000,"date_reservation":"2026-12-11 22:39:38","date_modification":"2026-12-11 22:39:38","cle_envoi":null,"statut":"confirmee","statut_libelle":"Confirm\u00e9e","statut_couleur":"info","est_final":0,"nom":"Andriamanga","prenom":"Fara","email":"employe2@flotte.mg"}
 ```
 
 ### Partie 3 — 404 JSON
