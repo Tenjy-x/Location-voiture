@@ -15,6 +15,7 @@ use app\controllers\DashboardController;
 use app\utils\Auth;
 use app\api\Reponse;
 use app\api\v1\ReservationControllerV1;
+use app\api\v2\ReservationControllerV2;
 use flight\Engine;
 use flight\net\Router;
 
@@ -29,5 +30,12 @@ Flight::group('/api/v1' , function (){
     Flight::route('POST /reservations' , [ReservationControllerV1::class, 'creer']);
     Flight::route('PUT /reservations/@id:[0-9]+' , [ReservationControllerV1::class, 'modifier']);
     Flight::route('DELETE /reservations/@id:[0-9]+' , [ReservationControllerV1::class, 'supprimer']);
+});
+
+// Version 2 : nouveau format, même modèle
+Flight::group('/api/v2', function () {
+    Flight::route('GET /reservations', [ReservationControllerV2::class, 'lister']);
+    Flight::route('GET /reservations/@id:[0-9]+', [ReservationControllerV2::class, 'lire']);
+    Flight::route('POST /reservations', [ReservationControllerV2::class, 'creer']);
 });
 

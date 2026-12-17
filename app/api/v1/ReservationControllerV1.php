@@ -13,7 +13,7 @@ class ReservationControllerV1
     {
         $reservationModel = new ReservationModel(Flight::db());
         $liste = $reservationModel->getAllReservations();
-        Flight::json($liste);
+        Flight::json(array_map([ReservationPresenterV1::class, 'presenter'], $liste));
     }
 
     public static function lire(int $id): void
@@ -25,7 +25,7 @@ class ReservationControllerV1
             Reponse::erreur('Reservation introuvable', 404);
             return;
         }else{
-            Reponse::ok($reservation, 200);
+            Reponse::ok(ReservationPresenterV1::presenter($reservation), 200);
             return;
         }
         //Flight::json($reservation);

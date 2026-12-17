@@ -470,8 +470,7 @@ public static function compter(?string $statut = null): int
 3. **Contrôleur v2** : créez `CommandeControllerV2` avec les six changements du cahier.
 4. **Routes** : ajoutez le groupe `/api/v2` dans `api/routes.php`.
 5. **Erreurs v2** : adaptez la validation pour renvoyer le détail champ par champ (`champs`).
-
-### Test de non-régression (obligatoire)
+	### Test de non-régression (obligatoire)
 
 Avant de toucher au modèle, écrivez `tests/v1.sh` avec au moins 6 appels `curl` sur la v1 et enregistrez les réponses :
 

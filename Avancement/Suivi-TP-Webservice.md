@@ -20,7 +20,7 @@
 | 4      | POST, PUT, DELETE                | Fait    | 1h                | 3797d74             |
 | 5      | Validation et format d'erreur v1 | Fait    | 1h                |                     |
 | 6      | Pourquoi versionner (exercice)   | À faire |                   |                     |
-| 7      | Version 2                        | À faire |                   |                     |
+| 7      | Version 2                        | Fait    |                   |                     |
 | 8      | Dépréciation de la v1            | À faire |                   |                     |
 | 9      | Documentation                    | À faire |                   |                     |
 | 10     | Facultatif                       | À faire |                   |                     |
@@ -154,7 +154,19 @@ Content-Type: application/json
 ### Partie 7 — Liste v2 avec pagination et filtre
 
 ```
-(commande + réponse)
+curl -i "http://localhost:8000/api/v2/reservations?page=1&limite=2&statut=annulee"
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"data":[{"id":4,"utilisateur":"Fara Andriamanga","date_debut":"2026-12-15 14:00:00","date_fin":"2026-12-15 18:00:00","motif":"Formation","statut":"annulee","montant":{"valeur":50000,"devise":"MGA"},"date_demande":"2026-12-11 22:39:38"},{"id":3,"utilisateur":"Eric Randria","date_debut":"2026-12-15 08:00:00","date_fin":"2026-12-15 12:00:00","motif":"Rendez-vous banque","statut":"annulee","montant":{"valeur":50000,"devise":"MGA"},"date_demande":"2026-12-11 22:39:38"}],"meta":{"page":1,"limite":2,"total":5}}
+
+curl -i "http://localhost:8000/api/v2/reservations?statut=payee"
+HTTP/1.1 400 Bad Request
+{"erreur":{"code":"VALIDATION","message":"Paramètre invalide","champs":{"statut":"valeurs possibles : en_attente, confirmee, terminee, annulee, refusee"}}}
+
+curl -s -X POST http://localhost:8000/api/v2/reservations -H "Content-Type: application/json" -d '{}'
+HTTP/1.1 400 Bad Request
+{"erreur":{"code":"VALIDATION","message":"Données invalides","champs":{"id_utilisateur":"obligatoire","vehicules":"au moins un véhicule attendu","motif":"obligatoire (3 caractères minimum)","date_debut":"date/heure invalide","date_fin":"date/heure invalide"}}}
 ```
 
 ### Partie 8 — En-têtes de dépréciation sur la v1
@@ -185,15 +197,15 @@ L'API renvoie `200` avec `[]`
 
 **Partie 7 — Pourquoi n'est-il pas nécessaire de dupliquer le SQL entre la v1 et la v2 ?**
 
-…
+Parce que les deux contrôleurs appellent le même `ReservationModel` (`getAllReservations`, `getReservationById`, `createReservation`). Le modèle renvoie toujours les mêmes lignes brutes, c'est seulement le présentateur (`ReservationPresenterV1` ou `ReservationPresenterV2`) qui change la forme du JSON. Le SQL est écrit une seule fois, dans le modèle.
 
 **Partie 7 — Où modifier le code si une nouvelle règle de validation apparaît ? Combien de fichiers sont concernés ?**
 
-…
+Un seul fichier : `app/models/ReservationModel.php`, dans `validerDonnees()`. La v1, la v2 et le formulaire web appellent tous cette méthode, donc la nouvelle règle s'applique partout d'un coup. La v1 affiche juste la première erreur et la v2 les affiche toutes, mais c'est la même méthode qui les trouve.
 
 **Partie 7 — Quel changement du cahier aurait pu être ajouté à la v1 sans la casser ? Pourquoi ne l'a-t-on pas fait ?**
 
-…
+Le filtre `?statut=` (changement 5), parce qu'il est facultatif : sans lui la liste reste la même, donc les anciens clients ne voient pas de différence. On ne l'a pas fait pour garder la v1 exactement comme avant (le test de non-régression doit être identique) et pour mettre toutes les nouveautés dans la v2, ça pousse les clients à migrer.
 
 ---
 
@@ -201,12 +213,14 @@ L'API renvoie `200` avec `[]`
 
 | Appel testé              | Réponse identique avant/après la v2 ? (oui/non) | Si non, correction apportée |
 | ------------------------ | ----------------------------------------------- | --------------------------- |
-| Liste                    |                                                 |                             |
-| Un élément               |                                                 |                             |
-| Élément inexistant (404) |                                                 |                             |
-| Création                 |                                                 |                             |
-| Validation (400)         |                                                 |                             |
-| Suppression              |                                                 |                             |
+| Liste                    | oui                                             |                             |
+| Un élément               | oui                                             |                             |
+| Élément inexistant (404) | oui                                             |                             |
+| Création                 | oui (201 + `Location`, testé à la main)         |                             |
+| Validation (400)         | oui                                             |                             |
+| Suppression              | oui (204, testé à la main)                      |                             |
+
+Comparaison faite avec `app/tests/v1.sh` et les fichiers de `app/tests/reference/` (pris avant la v2) : aucune différence. La création et la suppression ne sont pas dans le script car elles changent l'id à chaque lancement, on les a testées à la main.
 
 ---
 
