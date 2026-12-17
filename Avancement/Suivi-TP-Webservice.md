@@ -18,7 +18,7 @@
 | 2      | Première route API v1            | Fait    | 30min             | d68e2e1             |
 | 3      | Codes HTTP et erreurs JSON       | Fait    | 15min             | 70fe192             |
 | 4      | POST, PUT, DELETE                | Fait    | 1h                | 3797d74             |
-| 5      | Validation et format d'erreur v1 | À faire |                   |                     |
+| 5      | Validation et format d'erreur v1 | Fait    | 1h                |                     |
 | 6      | Pourquoi versionner (exercice)   | À faire |                   |                     |
 | 7      | Version 2                        | À faire |                   |                     |
 | 8      | Dépréciation de la v1            | À faire |                   |                     |
@@ -138,7 +138,17 @@ Statut : 204
 ### Partie 5 — Validation (400)
 
 ```
-(commande + réponse)
+curl -i -X POST http://localhost:8000/api/v1/reservations   -H "Content-Type: application/json" -d '{"client":"","montant":-5}'
+HTTP/1.1 400 Bad Request
+Host: localhost:8000
+Date: Thu, 17 Dec 2026 14:36:03 GMT
+Connection: close
+X-Powered-By: PHP/8.3.6
+Set-Cookie: tracy-session=6bf866f532; expires=Fri, 17 Dec 2027 20:36:03 GMT; Max-Age=31557600; path=/; HttpOnly
+Content-Type: application/json
+
+{"erreur":"id_utilisateur : obligatoire"}
+
 ```
 
 ### Partie 7 — Liste v2 avec pagination et filtre

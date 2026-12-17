@@ -88,6 +88,40 @@ class ReservationModel {
         $st->execute([$id]);
         return $st->rowCount() > 0;
     }
+
+    public static function validerDonnees(array $data, string $contexte = 'create'): array
+    {
+        $erreurs = [];
+
+        if ($contexte === 'create') {
+            if (empty($data['id_utilisateur']) || (int) $data['id_utilisateur'] <= 0) {
+                $erreurs['id_utilisateur'] = 'obligatoire';
+            }
+            if (empty($data['vehicules']) || !is_array($data['vehicules'])) {
+                $erreurs['vehicules'] = 'au moins un véhicule attendu';
+            }
+        }
+
+        if (empty($data['motif']) || strlen(trim((string) ($data['motif'] ?? ''))) < 3) {
+            $erreurs['motif'] = 'obligatoire (3 caractères minimum)';
+        }
+
+        $debut = \DateTime::createFromFormat('Y-m-d H:i', $data['date_debut'] ?? '')
+            ?: \DateTime::createFromFormat('Y-m-d\TH:i', $data['date_debut'] ?? '');
+        $fin = \DateTime::createFromFormat('Y-m-d H:i', $data['date_fin'] ?? '')
+            ?: \DateTime::createFromFormat('Y-m-d\TH:i', $data['date_fin'] ?? '');
+
+        if (!$debut) {
+            $erreurs['date_debut'] = 'date/heure invalide';
+        }
+        if (!$fin) {
+            $erreurs['date_fin'] = 'date/heure invalide';
+        } elseif ($debut && $fin <= $debut) {
+            $erreurs['date_fin'] = 'doit être après la date de début';
+        }
+
+        return $erreurs;
+    }
      public function modifier($id, $debut, $fin, $motif) {
         $st = $this->db->prepare("UPDATE reservation_voiture
                                   SET date_debut = ?, date_fin = ?, motif = ?,
@@ -359,4 +393,33 @@ class ReservationModel {
         $st->execute([$debut, $fin]);
         return (int) $st->fetch()['total'];
     }
+
+
+//     public static function validerDonnees(array $data, string $context = 'create'): array{
+//         $erreurs = [];
+//         if ($context === 'create') {
+//             if (empty($data['id_utilisateur']) || (int) $data['id_utilisateur'] <= 0 ) {
+//                 $erreurs['id_utilisateur'] = 'obligatoire';
+//             }
+//             if (ampty($data['vehicules']) || !is_array($data['vahicules'])) {
+//                 $erreurs['vehicules'] = 'au moins un vehicule attendu';
+//             }
+//         }
+//         if (empty($data['motif']) || strlen(trim((string) $data['motif'])) < 3) {
+//             $erreurs['motif'] = 'obligatoire (3 caracteres minimum)';
+//         }
+
+//         $debut = \DateTime::createFromFormat('Y-m-d H:i', $data['date_debut'] ?? '') ?: \DateTime::createFromFormat('Y-m-d\ TH:i', $data['date_debut'] ?? '');
+//         $fin = \DateTime::createFromFormat('Y-m-d H:i', $data['date_fin'] ?? '') ?: \DateTime::createFromFormat('Y-m-d\TH:i', $data['date_fin'] ?? '');
+
+//         if (!$debut) {
+//             $erreurs['date_debut'] = 'date/heure invalide';
+//         }
+//         if (!$fin) {
+//             $erreurs['date_fin'] = 'date/heure invalide';
+//         }elseif (!$debut && $fin <= $debut){
+//             $erreurs['date_fin'] = 'doit etre apres la date debut';
+//         }
+//         return $erreurs;
+//     }
 }

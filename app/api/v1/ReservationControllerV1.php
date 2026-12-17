@@ -48,17 +48,23 @@ class ReservationControllerV1
             Reponse::erreur('Corps JSON invalide', 400);
             return;
         }
-        if (empty($data['id_utilisateur']) || empty($data['motif']) || empty($data['vehicules'])) {
-            Reponse::erreur('id_utilisateur, motif et vehicules sont obligatoires', 400);
+        // if (empty($data['id_utilisateur']) || empty($data['motif']) || empty($data['vehicules'])) {
+        //     Reponse::erreur('id_utilisateur, motif et vehicules sont obligatoires', 400);
+        //     return;
+        // }
+        $erreurs = ReservationModel::validerDonnees($data, 'create');
+        if (!empty($erreurs)) {
+            $champ = array_key_first($erreurs);
+            Reponse::erreur($champ . ' : ' . $erreurs[$champ], 400);
             return;
         }
 
         $debut = DateTime::createFromFormat('Y-m-d H:i', $data['date_debut'] ?? '');
         $fin = DateTime::createFromFormat('Y-m-d H:i', $data['date_fin'] ?? '');
-        if (!$debut || !$fin || $fin <= $debut) {
-            Reponse::erreur('Dates invalides', 400);
-            return;
-        }
+        // if (!$debut || !$fin || $fin <= $debut) {
+        //     Reponse::erreur('Dates invalides', 400);
+        //     return;
+        // }
         $debut = $debut->format('Y-m-d H:i:s');
         $fin = $fin->format('Y-m-d H:i:s');
 
@@ -88,6 +94,12 @@ class ReservationControllerV1
             Reponse::erreur('Corps JSON invalide', 400);
             return;
         }
+        $erreurs = ReservationModel::validerDonnees($data, 'update');
+        if (!empty($erreurs)) {
+            $champ = array_key_first($erreurs);
+            Reponse::erreur($champ . ' : ' . $erreurs[$champ], 400);
+            return;
+        }
 
         $reservationModel = new ReservationModel(Flight::db());
         $reservation = $reservationModel->getReservationById($id);
@@ -100,17 +112,17 @@ class ReservationControllerV1
             Reponse::erreur('Seule une réservation en attente peut être modifiée', 400);
             return;
         }
-        if (empty($data['motif'])) {
-            Reponse::erreur('motif obligatoire', 400);
-            return;
-        }
+        // if (empty($data['motif'])) {
+        //     Reponse::erreur('motif obligatoire', 400);
+        //     return;
+        // }
 
         $debut = DateTime::createFromFormat('Y-m-d H:i', $data['date_debut'] ?? '');
         $fin = DateTime::createFromFormat('Y-m-d H:i', $data['date_fin'] ?? '');
-        if (!$debut || !$fin || $fin <= $debut) {
-            Reponse::erreur('Dates invalides', 400);
-            return;
-        }
+        // if (!$debut || !$fin || $fin <= $debut) {
+        //     Reponse::erreur('Dates invalides', 400);
+        //     return;
+        // }
         $debut = $debut->format('Y-m-d H:i:s');
         $fin = $fin->format('Y-m-d H:i:s');
 

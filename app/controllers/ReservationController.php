@@ -44,7 +44,13 @@ class ReservationController {
 
         $vehiculeModel = new VehiculeModel(Flight::db());
         $reservationModel = new ReservationModel(Flight::db());
-        $erreurs = [];
+        $erreurs = ReservationModel::validerDonnees([
+            'id_utilisateur' => $user['id_utilisateur'],
+            'vehicules'      => $ids,
+            'date_debut'     => $saisie['date_debut'],
+            'date_fin'       => $saisie['date_fin'],
+            'motif'          => $saisie['motif'],
+        ], 'create');
 
         // Même clé que tout à l'heure : la demande est déjà arrivée, on ne la recrée pas
         $dejaCree = $reservationModel->getIdParCleEnvoi($user['id_utilisateur'], $saisie['cle_envoi']);
@@ -54,9 +60,9 @@ class ReservationController {
         }
 
         $vehicules = [];
-        if (empty($ids)) {
-            $erreurs['vehicules'] = 'Choisissez au moins un véhicule';
-        }
+        // if (empty($ids)) {
+        //     $erreurs['vehicules'] = 'Choisissez au moins un véhicule';
+        // }
         foreach ($ids as $idVehicule) {
             $vehicule = $vehiculeModel->getVehiculeById($idVehicule);
             if (!$vehicule) {
@@ -70,20 +76,21 @@ class ReservationController {
 
         $debut = DateTime::createFromFormat('Y-m-d\TH:i', $saisie['date_debut']);
         $fin = DateTime::createFromFormat('Y-m-d\TH:i', $saisie['date_fin']);
-        if (!$debut) {
-            $erreurs['date_debut'] = 'Date de début invalide';
-        } elseif ($debut < new DateTime()) {
+        // if (!$debut) {
+        //     $erreurs['date_debut'] = 'Date de début invalide';
+        // } elseif ($debut < new DateTime()) {
+        if ($debut && $debut < new DateTime()) {
             $erreurs['date_debut'] = 'La date de début est déjà passée';
         }
-        if (!$fin) {
-            $erreurs['date_fin'] = 'Date de fin invalide';
-        } elseif ($debut && $fin <= $debut) {
-            $erreurs['date_fin'] = 'La date de fin doit être après la date de début';
-        }
+        // if (!$fin) {
+        //     $erreurs['date_fin'] = 'Date de fin invalide';
+        // } elseif ($debut && $fin <= $debut) {
+        //     $erreurs['date_fin'] = 'La date de fin doit être après la date de début';
+        // }
 
-        if (strlen($saisie['motif']) < 3) {
-            $erreurs['motif'] = 'Indiquez le motif (3 caractères minimum)';
-        }
+        // if (strlen($saisie['motif']) < 3) {
+        //     $erreurs['motif'] = 'Indiquez le motif (3 caractères minimum)';
+        // }
 
         if (!empty($erreurs)) {
             $this->afficherFormulaire($saisie, $erreurs, []);
