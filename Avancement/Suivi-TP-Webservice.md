@@ -20,7 +20,7 @@
 | 4      | POST, PUT, DELETE                | Fait    | 1h                | 3797d74             |
 | 5      | Validation et format d'erreur v1 | Fait    | 1h                |                     |
 | 6      | Pourquoi versionner (exercice)   | Fait    |                   | 221d576             |
-| 7      | Version 2                        | Fait    |                   |                     |
+| 7      | Version 2                        | Fait    |                   | 81b2f4f             |
 | 8      | Dépréciation de la v1            | À faire |                   |                     |
 | 9      | Documentation                    | À faire |                   |                     |
 | 10     | Facultatif                       | À faire |                   |                     |
