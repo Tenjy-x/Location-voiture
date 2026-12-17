@@ -63,7 +63,7 @@ INSERT INTO ligne_reservation (id_reservation, id_vehicule, prix_jour, nb_jours,
 (5, 5, 120000, 2, 240000, NULL, NULL),
 (5, 7, 100000, 2, 200000, NULL, NULL),
 (6, 9, 150000, 1, 150000, NULL, NULL),
-(6, 10, 150000, 1, 150000, NULL, NULL),
+(6, 10, 150000, 1, 150000, NULL, NULL), 
 (7, 2,  50000, 2, 100000, NULL, NULL),
 (7, 3,  80000, 2, 160000, NULL, NULL);
 

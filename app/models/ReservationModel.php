@@ -83,6 +83,29 @@ class ReservationModel {
         $this->changerStatut($id, 'annulee', $idUtilisateur);
     }
 
+    public function supprimer($id) {
+        $st = $this->db->prepare("DELETE FROM reservation_voiture WHERE id_reservation = ?");
+        $st->execute([$id]);
+        return $st->rowCount() > 0;
+    }
+     public function modifier($id, $debut, $fin, $motif) {
+        $st = $this->db->prepare("UPDATE reservation_voiture
+                                  SET date_debut = ?, date_fin = ?, motif = ?,
+                                      date_modification = datetime('now', 'localtime')
+                                  WHERE id_reservation = ?");
+        $st->execute([$debut, $fin, $motif, $id]);
+        if ($st->rowCount() === 0) {
+            return false;
+        }
+
+        $nbJours = Tarif::nombreJours($debut, $fin);
+        $st = $this->db->prepare("UPDATE ligne_reservation SET nb_jours = ?, sous_total = prix_jour * ? WHERE id_reservation = ?");
+        $st->execute([$nbJours, $nbJours, $id]);
+
+        $this->recalculerTotal($id);
+        return true;
+    }
+
     // $entete = [id_utilisateur, date_debut, date_fin, motif]
     // Transaction : si une ligne échoue, on annule tout
     public function createReservation($entete, $vehicules, $cleEnvoi = null) {

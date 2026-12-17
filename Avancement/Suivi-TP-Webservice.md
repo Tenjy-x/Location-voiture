@@ -11,19 +11,19 @@
 
 ## 1. Avancement
 
-| Partie | Intitulé                         | Statut  | Temps passé (min) | Commit (hash court) |
-| ------ | -------------------------------- | ------- | ----------------- | ------------------- |
-| 0      | Préparation                      | Fait    | 10min             | 0cad6bd             |
-| 1      | Isoler le modèle                 | Fait    |                   |                     |
-| 2      | Première route API v1            | Fait    | 30min             | d68e2e1             |
-| 3      | Codes HTTP et erreurs JSON       | À faire | 15min             |                     |
-| 4      | POST, PUT, DELETE                | À faire |                   |                     |
-| 5      | Validation et format d'erreur v1 | À faire |                   |                     |
-| 6      | Pourquoi versionner (exercice)   | À faire |                   |                     |
-| 7      | Version 2                        | À faire |                   |                     |
-| 8      | Dépréciation de la v1            | À faire |                   |                     |
-| 9      | Documentation                    | À faire |                   |                     |
-| 10     | Facultatif                       | À faire |                   |                     |
+| Partie | Intitulé                         | Statut   | Temps passé (min) | Commit (hash court) |
+| ------ | -------------------------------- | -------- | ----------------- | ------------------- |
+| 0      | Préparation                      | Fait     | 10min             | 0cad6bd             |
+| 1      | Isoler le modèle                 | Fait     |                   |                     |
+| 2      | Première route API v1            | Fait     | 30min             | d68e2e1             |
+| 3      | Codes HTTP et erreurs JSON       | Fait     | 15min             | 70fe192             |
+| 4      | POST, PUT, DELETE                | En cours |                   |                     |
+| 5      | Validation et format d'erreur v1 | À faire  |                   |                     |
+| 6      | Pourquoi versionner (exercice)   | À faire  |                   |                     |
+| 7      | Version 2                        | À faire  |                   |                     |
+| 8      | Dépréciation de la v1            | À faire  |                   |                     |
+| 9      | Documentation                    | À faire  |                   |                     |
+| 10     | Facultatif                       | À faire  |                   |                     |
 
 ---
 
@@ -86,7 +86,51 @@ Content-Type: application/json
 ### Partie 4 — POST / PUT / DELETE
 
 ```
-(commandes + codes de statut obtenus)
+ curl -i -X POST http://localhost:8000/api/v1/reservations \
+  -H "Content-Type: application/json" \
+  -d '{"id_utilisateur":3,"date_debut":"2027-02-01 08:00","date_fin":"2027-02-02 17:00","motif":"Test API","vehicules":[1]}'
+HTTP/1.1 201 Created
+Host: localhost:8000
+Date: Thu, 17 Dec 2026 09:41:16 GMT
+Connection: close
+X-Powered-By: PHP/8.4.27
+Set-Cookie: tracy-session=075d9686f8; expires=Fri, 17 Dec 2027 15:41:16 GMT; Max-Age=31557600; path=/; HttpOnly
+Location: /api/v1/reservations/11
+Content-Type: application/json
+
+{"id_reservation":11,"id_utilisateur":3,"date_debut":"2027-02-01 08:00:00","date_fin":"2027-02-02 17:00:00","motif":"Test API","id_statut":1,"total":100000,"date_reservation":"2026-12-17 12:41:16","date_modification":"2026-12-17 12:41:16","cle_envoi":null,"statut":"en_attente","statut_libelle":"En attente","statut_couleur":"warning","est_final":0,"nom":"Randria","prenom":"Eric","email":"employe@flotte.mg"}
+
+Statut : 201
+---------------------------------------------------------------
+curl -i -X PUT http://localhost:8000/api/v1/reservations/11 \
+  -H "Content-Type: application/json" \
+  -d '{"date_debut":"2027-02-01 08:00","date_fin":"2027-02-03 17:00","motif":"Test API modifié"}'
+HTTP/1.1 200 OK
+Host: localhost:8000
+Date: Thu, 17 Dec 2026 09:41:59 GMT
+Connection: close
+X-Powered-By: PHP/8.4.27
+Set-Cookie: tracy-session=040f270e79; expires=Fri, 17 Dec 2027 15:41:59 GMT; Max-Age=31557600; path=/; HttpOnly
+Content-Type: application/json
+
+{"id_reservation":11,"id_utilisateur":3,"date_debut":"2027-02-01 08:00:00","date_fin":"2027-02-03 17:00:00","motif":"Test API modifi\u00e9","id_statut":1,"total":150000,"date_reservation":"2026-12-17 12:41:16","date_modification":"2026-12-17 12:41:59","cle_envoi":null,"statut":"en_attente","statut_libelle":"En attente","statut_couleur":"warning","est_final":0,"nom":"Randria","prenom":"Eric","email":"employe@flotte.mg"}
+
+Statut : 200
+
+-----------------------------------------------------------------
+ curl -i -X DELETE http://localhost:8000/api/v1/reservations/11
+HTTP/1.1 204 No Content
+Host: localhost:8000
+Date: Thu, 17 Dec 2026 09:42:44 GMT
+Connection: close
+X-Powered-By: PHP/8.4.27
+Set-Cookie: tracy-session=84d27b9519; expires=Fri, 17 Dec 2027 15:42:44 GMT; Max-Age=31557600; path=/; HttpOnly
+Expires: Mon, 26 Jul 1997 05:00:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate, max-age=0
+Pragma: no-cache
+Content-type: text/html; charset=UTF-8
+
+Statut : 204
 ```
 
 ### Partie 5 — Validation (400)
