@@ -171,8 +171,7 @@ Statut : 204
 ## 4. Questions de réflexion
 
 **Partie 2 — Que renvoie l'API quand la table est vide ? Est-ce du JSON valide ?**
-
-…
+L'API renvoie `200` avec `[]`
 
 **Partie 7 — Pourquoi n'est-il pas nécessaire de dupliquer le SQL entre la v1 et la v2 ?**
 
@@ -215,11 +214,11 @@ Statut : 204
 
 L'IA est autorisée. Notez chaque usage significatif.
 
-| Partie | Outil utilisé | Demande formulée (résumé) | Réponse utilisée telle quelle, adaptée ou rejetée ? | Vérification faite (test, lecture, curl) |
-| ------ | ------------- | ------------------------- | --------------------------------------------------- | ---------------------------------------- |
-|        |               |                           |                                                     |                                          |
-|        |               |                           |                                                     |                                          |
-|        |               |                           |                                                     |                                          |
+| Partie | Outil utilisé | Demande formulée (résumé)                                                              | Réponse utilisée telle quelle, adaptée ou rejetée ? | Vérification faite (test, lecture, curl) |
+| ------ | ------------- | -------------------------------------------------------------------------------------- | --------------------------------------------------- | ---------------------------------------- |
+| 4      | Claude        | Recreer les fonctions update , delete a partir des fonctions dans l'ancien controlleur | adaptée                                             | curl avec DELETE , PUT                   |
+|        |               |                                                                                        |                                                     |                                          |
+|        |               |                                                                                        |                                                     |                                          |
 
 Question : citez une proposition de l'IA que vous avez dû corriger, et expliquez l'erreur.
 
