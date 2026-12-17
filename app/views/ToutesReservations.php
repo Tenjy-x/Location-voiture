@@ -13,13 +13,37 @@ $estGestionnaire = $utilisateur['role'] === 'gestionnaire';
             </div>
         <?php endif; ?>
     </div>
-    <?php if (!empty($retardSeulement)): ?>
-        <a class="btn btn-outline-secondary" href="/reservations">Voir toutes les réservations</a>
-    <?php endif; ?>
 </div>
 
+<form method="GET" action="/reservations" class="form-inline mb-3 bg-white p-3 rounded shadow-sm">
+    <select name="statut" class="form-control mr-3">
+        <option value="">Tous les statuts</option>
+        <?php foreach ($statuts as $s): ?>
+            <option value="<?= htmlspecialchars($s['code']) ?>" <?= $statutChoisi === $s['code'] ? 'selected' : '' ?>>
+                <?= htmlspecialchars($s['libelle']) ?>
+            </option>
+        <?php endforeach; ?>
+    </select>
+
+    <div class="form-check mr-3">
+        <input type="checkbox" name="retard" value="1" id="filtre-retard" class="form-check-input" <?= !empty($retardSeulement) ? 'checked' : '' ?>>
+        <label for="filtre-retard" class="form-check-label">En retard seulement</label>
+    </div>
+
+    <button type="submit" class="btn btn-primary mr-2">Filtrer</button>
+    <a href="/reservations" class="btn btn-secondary">Effacer</a>
+</form>
+
 <?php if (empty($reservations)): ?>
-    <div class="alert alert-info"><?= !empty($retardSeulement) ? 'Aucune réservation en retard.' : "Aucune réservation pour l'instant." ?></div>
+    <div class="alert alert-info">
+        <?php if (!empty($retardSeulement)): ?>
+            Aucune réservation en retard.
+        <?php elseif ($statutChoisi): ?>
+            Aucune réservation avec ce statut.
+        <?php else: ?>
+            Aucune réservation pour l'instant.
+        <?php endif; ?>
+    </div>
 <?php else: ?>
     <table class="table bg-white shadow-sm">
         <thead class="thead-dark">

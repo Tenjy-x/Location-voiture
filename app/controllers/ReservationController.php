@@ -225,10 +225,20 @@ class ReservationController {
         Auth::exiger(['gestionnaire', 'admin']);
         $retardSeulement = Flight::request()->query->retard === '1';
         $reservationModel = new ReservationModel(Flight::db());
+
+        // On ne garde le statut que s'il existe vraiment
+        $statuts = $reservationModel->getStatuts();
+        $statut = Flight::request()->query->statut;
+        if (!in_array($statut, array_column($statuts, 'code'), true)) {
+            $statut = null;
+        }
+
         Flight::render('Modal', [
             'page'             => 'ToutesReservations',
-            'reservations'     => $reservationModel->getAllReservations($retardSeulement),
+            'reservations'     => $reservationModel->getAllReservations($retardSeulement, $statut),
             'retardSeulement'  => $retardSeulement,
+            'statuts'          => $statuts,
+            'statutChoisi'     => $statut,
             'filAriane'        => [['label' => 'Réservations']],
         ]);
     }

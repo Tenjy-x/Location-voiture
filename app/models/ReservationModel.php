@@ -252,21 +252,56 @@ class ReservationModel {
         return $st->fetchAll();
     }
 
-    public  function getAllReservations($retardSeulement = false) {
-        $where = '';
+    public function getAllReservations($retardSeulement = false, $statut = null, $limite = null, $decalage = 0) {   
+        $conditions = [];   // les morceaux du WHERE
+        $params = [];       // les valeurs des ?
         if ($retardSeulement) {
-            $where = "WHERE s.code = 'confirmee' AND r.date_fin < datetime('now', 'localtime')
+            $conditions[] = "s.code = 'confirmee' AND r.date_fin < datetime('now', 'localtime')
                         AND EXISTS (SELECT 1 FROM ligne_reservation lr
                                     WHERE lr.id_reservation = r.id_reservation AND lr.km_retour IS NULL)";
+        }
+        if ($statut !== null) {
+            $conditions[] = "s.code = ?";
+            $params[] = $statut;
+        }
+
+        $where = '';
+        if (!empty($conditions)) {
+            $where = 'WHERE ' . implode(' AND ', $conditions);
+        }
+
+        $pagination = '';
+        if ($limite !== null) {
+            $pagination = 'LIMIT ' . (int) $limite . ' OFFSET ' . (int) $decalage;
         }
         $st = $this->db->prepare("SELECT $this->colonnes, $this->resumeVehicules, u.nom, u.prenom
                                   FROM reservation_voiture r
                                   JOIN statut_reservation s ON s.id_statut = r.id_statut
                                   JOIN utilisateur u ON u.id_utilisateur = r.id_utilisateur
                                   $where
-                                  ORDER BY r.date_debut DESC");
-        $st->execute();
+                                  ORDER BY r.date_debut DESC
+                                  $pagination");
+        $st->execute($params);
         return $st->fetchAll();
+    }
+
+    // Liste des statuts (code + libellé), pour le filtre
+    public function getStatuts() {
+        return $this->db->query("SELECT code, libelle FROM statut_reservation ORDER BY id_statut")->fetchAll();
+    }
+
+    // Nombre total de réservations (avec le même filtre de statut), pour la pagination
+    public function compterToutes($statut = null) {
+        $sql = "SELECT COUNT(*) FROM reservation_voiture r
+                JOIN statut_reservation s ON s.id_statut = r.id_statut";
+        $params = [];
+        if ($statut !== null) {
+            $sql .= " WHERE s.code = ?";
+            $params[] = $statut;
+        }
+        $st = $this->db->prepare($sql);
+        $st->execute($params);
+        return (int) $st->fetchColumn();
     }
 
     // Pour la fiche véhicule
