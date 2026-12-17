@@ -11,19 +11,19 @@
 
 ## 1. Avancement
 
-| Partie | Intitulé                         | Statut   | Temps passé (min) | Commit (hash court) |
-| ------ | -------------------------------- | -------- | ----------------- | ------------------- |
-| 0      | Préparation                      | Fait     | 10min             | 0cad6bd             |
-| 1      | Isoler le modèle                 | Fait     |                   |                     |
-| 2      | Première route API v1            | Fait     | 30min             | d68e2e1             |
-| 3      | Codes HTTP et erreurs JSON       | Fait     | 15min             | 70fe192             |
-| 4      | POST, PUT, DELETE                | En cours |                   |                     |
-| 5      | Validation et format d'erreur v1 | À faire  |                   |                     |
-| 6      | Pourquoi versionner (exercice)   | À faire  |                   |                     |
-| 7      | Version 2                        | À faire  |                   |                     |
-| 8      | Dépréciation de la v1            | À faire  |                   |                     |
-| 9      | Documentation                    | À faire  |                   |                     |
-| 10     | Facultatif                       | À faire  |                   |                     |
+| Partie | Intitulé                         | Statut  | Temps passé (min) | Commit (hash court) |
+| ------ | -------------------------------- | ------- | ----------------- | ------------------- |
+| 0      | Préparation                      | Fait    | 10min             | 0cad6bd             |
+| 1      | Isoler le modèle                 | Fait    |                   |                     |
+| 2      | Première route API v1            | Fait    | 30min             | d68e2e1             |
+| 3      | Codes HTTP et erreurs JSON       | Fait    | 15min             | 70fe192             |
+| 4      | POST, PUT, DELETE                | Fait    | 1h                | 3797d74             |
+| 5      | Validation et format d'erreur v1 | À faire |                   |                     |
+| 6      | Pourquoi versionner (exercice)   | À faire |                   |                     |
+| 7      | Version 2                        | À faire |                   |                     |
+| 8      | Dépréciation de la v1            | À faire |                   |                     |
+| 9      | Documentation                    | À faire |                   |                     |
+| 10     | Facultatif                       | À faire |                   |                     |
 
 ---
 
