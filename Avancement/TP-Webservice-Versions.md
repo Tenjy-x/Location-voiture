@@ -367,7 +367,7 @@ Votre API v1 est maintenant utilisée par des clients (une page Vue, une applica
 
 ### Exercice : classez ces changements
 
-Pour chacun, indiquez « compatible » ou « cassant » dans le fichier de suivi, avec une phrase de justification.
+Pour chacun, indiquez « compatible » ou « cassant » dans le fichier de suivi, avec une phrase de justification.z`
 
 1. Ajouter le champ `email` dans la réponse.
 2. Renommer `date_cmd` en `date_commande`.

@@ -34,7 +34,7 @@ Collez, pour chaque partie terminée, la commande `curl` utilisée et les premi�
 ### Partie 2 — `GET /api/v1/commandes`
 
 ```
-curl -i http://localhost:8000/api/v1/reservations/1000000
+curl -i http://localhost:8000/api/v1/reservations
 HTTP/1.1 200 OK
 Host: localhost:8000
 Date: Tue, 15 Dec 2026 07:41:55 GMT
@@ -81,6 +81,8 @@ Set-Cookie: tracy-session=c910691ff2; expires=Wed, 15 Dec 2027 14:23:36 GMT; Max
 Content-Type: application/json
 
 {"erreur":"Route introuvable"}
+
+Statut : 404
 ```
 
 ### Partie 4 — POST / PUT / DELETE
@@ -165,14 +167,14 @@ Content-Type: application/json
 
 ## 3. Exercice de la partie 6 : classement des changements
 
-| #   | Changement                                       | Compatible ou cassant | Justification (1 phrase) |
-| --- | ------------------------------------------------ | --------------------- | ------------------------ |
-| 1   | Ajouter le champ `email`                         |                       |                          |
-| 2   | Renommer `date_cmd` en `date_commande`           |                       |                          |
-| 3   | Passer `montant` à un objet `{valeur, devise}`   |                       |                          |
-| 4   | Ajouter le paramètre facultatif `?statut=`       |                       |                          |
-| 5   | Entourer la liste d'un objet `{ "data": [...] }` |                       |                          |
-| 6   | Renvoyer 404 au lieu d'une liste vide            |                       |                          |
+| #   | Changement                                       | Compatible ou cassant | Justification (1 phrase)                                                                                            |
+| --- | ------------------------------------------------ | --------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| 1   | Ajouter le champ `email`                         | Compatible            | C'est un champ en plus, un ancien client qui ne le lit pas ne voit aucune différence.                               |
+| 2   | Renommer `date_cmd` en `date_commande`           | Cassant               | Un client qui lit `date_reservation` recevra `undefined`, car le champ n'existe plus sous ce nom.                   |
+| 3   | Passer `montant` à un objet `{valeur, devise}`   | Cassant               | Le client attend un nombre pour `total` ; s'il fait un calcul ou un affichage, il reçoit un objet et ça casse.      |
+| 4   | Ajouter le paramètre facultatif `?statut=`       | Compatible            | Il est facultatif : sans lui, la liste reste la même qu'avant, donc les anciens appels marchent toujours.           |
+| 5   | Entourer la liste d'un objet `{ "data": [...] }` | Cassant               | Le client attend un tableau ; s'il fait une boucle ou `.length` sur la réponse, ça ne marche plus avec un objet.    |
+| 6   | Renvoyer 404 au lieu d'une liste vide            | Cassant               | Un client qui recevait `200` et `[]` va maintenant tomber dans son cas d'erreur, alors que ce n'est pas une erreur. |
 
 ---
 
