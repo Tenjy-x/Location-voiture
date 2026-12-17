@@ -16,6 +16,7 @@ use app\utils\Auth;
 use app\api\Reponse;
 use app\api\v1\ReservationControllerV1;
 use app\api\v2\ReservationControllerV2;
+use app\api\DeprecationMiddleware;
 use flight\Engine;
 use flight\net\Router;
 
@@ -30,7 +31,7 @@ Flight::group('/api/v1' , function (){
     Flight::route('POST /reservations' , [ReservationControllerV1::class, 'creer']);
     Flight::route('PUT /reservations/@id:[0-9]+' , [ReservationControllerV1::class, 'modifier']);
     Flight::route('DELETE /reservations/@id:[0-9]+' , [ReservationControllerV1::class, 'supprimer']);
-});
+}, [new DeprecationMiddleware()]);
 
 // Version 2 : nouveau format, même modèle
 Flight::group('/api/v2', function () {

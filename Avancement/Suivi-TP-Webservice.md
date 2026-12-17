@@ -18,10 +18,10 @@
 | 2      | Première route API v1            | Fait    | 30min             | d68e2e1             |
 | 3      | Codes HTTP et erreurs JSON       | Fait    | 15min             | 70fe192             |
 | 4      | POST, PUT, DELETE                | Fait    | 1h                | 3797d74             |
-| 5      | Validation et format d'erreur v1 | Fait    | 1h                |                     |
+| 5      | Validation et format d'erreur v1 | Fait    | 1h                | 6313465             |
 | 6      | Pourquoi versionner (exercice)   | Fait    |                   | 221d576             |
 | 7      | Version 2                        | Fait    |                   | 81b2f4f             |
-| 8      | Dépréciation de la v1            | À faire |                   |                     |
+| 8      | Dépréciation de la v1            | Fait    | 25min             | 66d8095             |
 | 9      | Documentation                    | À faire |                   |                     |
 | 10     | Facultatif                       | À faire |                   |                     |
 
@@ -172,7 +172,20 @@ HTTP/1.1 400 Bad Request
 ### Partie 8 — En-têtes de dépréciation sur la v1
 
 ```
-(commande + en-têtes reçus)
+curl -i http://localhost:8000/api/v1/reservations | head -n 12
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0HTTP/1.1 200 OK
+Host: localhost:8000
+Date: Thu, 17 Dec 2026 19:49:39 GMT
+Connection: close
+X-Powered-By: PHP/8.3.6
+Set-Cookie: tracy-session=9a2dd6f3fe; expires=Sat, 18 Dec 2027 01:49:39 GMT; Max-Age=31557600; path=/; HttpOnly
+Deprecation: true
+Sunset: Wed, 30 Jun 2027 23:59:59 GMT
+Link: </api/v2>; rel="successor-version"
+Content-Type: application/json
+
 ```
 
 ---
