@@ -19,7 +19,7 @@
 | 3      | Codes HTTP et erreurs JSON       | Fait    | 15min             | 70fe192             |
 | 4      | POST, PUT, DELETE                | Fait    | 1h                | 3797d74             |
 | 5      | Validation et format d'erreur v1 | Fait    | 1h                |                     |
-| 6      | Pourquoi versionner (exercice)   | À faire |                   |                     |
+| 6      | Pourquoi versionner (exercice)   | Fait    |                   | 221d576             |
 | 7      | Version 2                        | Fait    |                   |                     |
 | 8      | Dépréciation de la v1            | À faire |                   |                     |
 | 9      | Documentation                    | À faire |                   |                     |
@@ -240,13 +240,13 @@ L'IA est autorisée. Notez chaque usage significatif.
 
 | Partie | Outil utilisé | Demande formulée (résumé)                                                              | Réponse utilisée telle quelle, adaptée ou rejetée ? | Vérification faite (test, lecture, curl) |
 | ------ | ------------- | -------------------------------------------------------------------------------------- | --------------------------------------------------- | ---------------------------------------- |
-| 4      | Claude        | Recreer les fonctions update , delete a partir des fonctions dans l'ancien controlleur | adaptée                                             | curl avec DELETE , PUT                   |
-|        |               |                                                                                        |                                                     |                                          |
-|        |               |                                                                                        |                                                     |                                          |
+| 2      | Claude        | Me guider pour la premiere route GET                                                   | adaptée, j'ai codé moi meme                         | curl sur /api/v1/reservations            |
+| 4      | Claude        | Recreer les fonctions update , delete a partir des fonctions dans l'ancien controlleur | adaptée (vrai delete au lieu d'annuler)             | curl avec DELETE , PUT                   |
+| 7      | Claude        | Guider pour la v2 , ecrire le controlleur v2 et v2.sh                                  | utilisée                                            | curl v2 + diff du test v1                |
 
 Question : citez une proposition de l'IA que vous avez dû corriger, et expliquez l'erreur.
 
-…
+Dans creer() de la v1 les dates etaient lues seulement avec 'Y-m-d H:i', alors que validerDonnees accepte aussi le format avec T. Avec une date comme 2027-01-10T08:00 ca donnait une erreur 500. Dans la v2 on teste les deux formats.
 
 ---
 
